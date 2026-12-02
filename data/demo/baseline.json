@@ -1,0 +1,4853 @@
+{
+  "version": 1,
+  "baseDate": "2026-12-02",
+  "users": [
+    {
+      "id": 1,
+      "name": "민지",
+      "email": "demo@moa.local"
+    },
+    {
+      "id": 2,
+      "name": "준서",
+      "email": "member1@moa.local"
+    },
+    {
+      "id": 3,
+      "name": "서연",
+      "email": "member2@moa.local"
+    },
+    {
+      "id": 4,
+      "name": "도윤",
+      "email": "member3@moa.local"
+    },
+    {
+      "id": 5,
+      "name": "지우",
+      "email": "member4@moa.local"
+    }
+  ],
+  "tables": {
+    "projects": [
+      {
+        "id": 1,
+        "owner_id": 1,
+        "name": "고급웹프로그래밍 팀플",
+        "description": "시간과 장소를 함께 정하는 모아를 만들어요.",
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 2,
+        "owner_id": 1,
+        "name": "동아리 운영",
+        "description": "정기 모임과 운영 회의",
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 4,
+        "owner_id": 2,
+        "name": "디자인 스터디",
+        "description": "매주 UI 사례를 읽고 함께 개선안을 정리합니다. (데모)",
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 5,
+        "owner_id": 3,
+        "name": "발표 피드백",
+        "description": "외부 팀의 피드백 약속을 위한 예시 그룹입니다.",
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 6,
+        "owner_id": 1,
+        "name": "새 스터디 준비",
+        "description": "아직 약속과 자료가 없는 그룹의 예시입니다.",
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      }
+    ],
+    "project_members": [
+      {
+        "project_id": 1,
+        "user_id": 1
+      },
+      {
+        "project_id": 1,
+        "user_id": 2
+      },
+      {
+        "project_id": 1,
+        "user_id": 3
+      },
+      {
+        "project_id": 1,
+        "user_id": 4
+      },
+      {
+        "project_id": 1,
+        "user_id": 5
+      },
+      {
+        "project_id": 2,
+        "user_id": 1
+      },
+      {
+        "project_id": 2,
+        "user_id": 2
+      },
+      {
+        "project_id": 2,
+        "user_id": 3
+      },
+      {
+        "project_id": 2,
+        "user_id": 4
+      },
+      {
+        "project_id": 2,
+        "user_id": 5
+      },
+      {
+        "project_id": 4,
+        "user_id": 1
+      },
+      {
+        "project_id": 4,
+        "user_id": 2
+      },
+      {
+        "project_id": 4,
+        "user_id": 3
+      },
+      {
+        "project_id": 4,
+        "user_id": 4
+      },
+      {
+        "project_id": 4,
+        "user_id": 5
+      },
+      {
+        "project_id": 5,
+        "user_id": 2
+      },
+      {
+        "project_id": 5,
+        "user_id": 3
+      },
+      {
+        "project_id": 5,
+        "user_id": 4
+      },
+      {
+        "project_id": 5,
+        "user_id": 5
+      },
+      {
+        "project_id": 6,
+        "user_id": 1
+      }
+    ],
+    "meetings": [
+      {
+        "id": 1,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "주제 선정 회의",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-13",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "collecting",
+        "confirmed_date": null,
+        "confirmed_start": null,
+        "confirmed_end": null,
+        "time_revision": 0,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 2,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "중간 점검",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-13",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "collecting",
+        "confirmed_date": null,
+        "confirmed_start": null,
+        "confirmed_end": null,
+        "time_revision": 0,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 3,
+        "project_id": 2,
+        "host_id": 1,
+        "name": "정기 모임",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-13",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "origins",
+        "confirmed_date": "2026-12-09",
+        "confirmed_start": 1080,
+        "confirmed_end": 1200,
+        "time_revision": 1,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 4,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "발표 연습",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-13",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "confirmed",
+        "confirmed_date": "2026-12-09",
+        "confirmed_start": 1080,
+        "confirmed_end": 1200,
+        "time_revision": 1,
+        "place_name": "모아 스터디 카페",
+        "place_region": "공릉역 주변",
+        "place_description": "조용한 대화 공간 · 실제 영업 정보가 아닌 데모 예시",
+        "place_url": "",
+        "place_is_example": 1,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 7,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "UI 검토 · 응답 모으는 중",
+        "start_date": "2026-12-07",
+        "end_date": "2026-12-09",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "collecting",
+        "confirmed_date": null,
+        "confirmed_start": null,
+        "confirmed_end": null,
+        "time_revision": 0,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 8,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "역할 분담 · 첫 응답 대기",
+        "start_date": "2026-12-08",
+        "end_date": "2026-12-10",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "collecting",
+        "confirmed_date": null,
+        "confirmed_start": null,
+        "confirmed_end": null,
+        "time_revision": 0,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 9,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "코드 리뷰 · 장소 정하기",
+        "start_date": "2026-12-09",
+        "end_date": "2026-12-11",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "origins",
+        "confirmed_date": "2026-12-09",
+        "confirmed_start": 900,
+        "confirmed_end": 960,
+        "time_revision": 1,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 10,
+        "project_id": 1,
+        "host_id": 1,
+        "name": "지난 주 회고",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-03",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "confirmed",
+        "confirmed_date": "2026-12-01",
+        "confirmed_start": 900,
+        "confirmed_end": 960,
+        "time_revision": 1,
+        "place_name": "교내 스터디룸 (예시)",
+        "place_region": "학교 안에서 만납니다.",
+        "place_description": "화면 확인용 가상 장소입니다. 예약된 장소가 아닙니다.",
+        "place_url": "",
+        "place_is_example": 1,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 11,
+        "project_id": 4,
+        "host_id": 2,
+        "name": "디자인 사례 읽기",
+        "start_date": "2026-12-10",
+        "end_date": "2026-12-12",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "confirmed",
+        "confirmed_date": "2026-12-10",
+        "confirmed_start": 900,
+        "confirmed_end": 960,
+        "time_revision": 1,
+        "place_name": "교내 스터디룸 (예시)",
+        "place_region": "학교 안에서 만납니다.",
+        "place_description": "화면 확인용 가상 장소입니다. 예약된 장소가 아닙니다.",
+        "place_url": "",
+        "place_is_example": 1,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 12,
+        "project_id": 5,
+        "host_id": 3,
+        "name": "외부 팀 발표 피드백",
+        "start_date": "2026-12-11",
+        "end_date": "2026-12-13",
+        "day_start": 540,
+        "day_end": 1260,
+        "status": "collecting",
+        "confirmed_date": null,
+        "confirmed_start": null,
+        "confirmed_end": null,
+        "time_revision": 0,
+        "place_name": "",
+        "place_region": "",
+        "place_description": "",
+        "place_url": "",
+        "place_is_example": 0,
+        "invite_generation": 0,
+        "created_at": "2026-12-02 11:22:24"
+      }
+    ],
+    "meeting_members": [
+      {
+        "meeting_id": 1,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 8,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 8,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 8,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 8,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 8,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 4
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 5
+      }
+    ],
+    "project_exclusions": [],
+    "meeting_exclusions": [],
+    "presets": [
+      {
+        "id": 1,
+        "user_id": 1,
+        "academic_year": 2026,
+        "semester": "2"
+      },
+      {
+        "id": 2,
+        "user_id": 1,
+        "academic_year": 2025,
+        "semester": "2"
+      }
+    ],
+    "schedule_entries": [
+      {
+        "id": 1,
+        "preset_id": 1,
+        "title": "고급웹프로그래밍",
+        "weekday": 3,
+        "start_min": 540,
+        "end_min": 660,
+        "place": "강의실 (예시)"
+      },
+      {
+        "id": 2,
+        "preset_id": 1,
+        "title": "알고리즘",
+        "weekday": 5,
+        "start_min": 780,
+        "end_min": 900,
+        "place": ""
+      },
+      {
+        "id": 3,
+        "preset_id": 1,
+        "title": "동아리 정기 활동",
+        "weekday": 2,
+        "start_min": 1020,
+        "end_min": 1140,
+        "place": ""
+      },
+      {
+        "id": 4,
+        "preset_id": 1,
+        "title": "데이터베이스",
+        "weekday": 1,
+        "start_min": 600,
+        "end_min": 720,
+        "place": "미래관 강의실 (예시)"
+      },
+      {
+        "id": 5,
+        "preset_id": 1,
+        "title": "데이터베이스",
+        "weekday": 4,
+        "start_min": 600,
+        "end_min": 720,
+        "place": "미래관 강의실 (예시)"
+      },
+      {
+        "id": 6,
+        "preset_id": 1,
+        "title": "고급웹프로그래밍",
+        "weekday": 1,
+        "start_min": 840,
+        "end_min": 960,
+        "place": "강의실 (예시)"
+      },
+      {
+        "id": 7,
+        "preset_id": 1,
+        "title": "팀플 자료 정리",
+        "weekday": 3,
+        "start_min": 630,
+        "end_min": 690,
+        "place": ""
+      },
+      {
+        "id": 8,
+        "preset_id": 1,
+        "title": "점심 약속",
+        "weekday": 4,
+        "start_min": 720,
+        "end_min": 750,
+        "place": "학생식당 (예시)"
+      },
+      {
+        "id": 9,
+        "preset_id": 1,
+        "title": "개인 공부",
+        "weekday": 5,
+        "start_min": 600,
+        "end_min": 720,
+        "place": "도서관 (예시)"
+      }
+    ],
+    "responses": [
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 01:51:12"
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "submitted_at": "2026-12-02 11:22:24"
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 4,
+        "submitted_at": "2026-12-02 11:22:24"
+      }
+    ],
+    "availability_slots": [
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 1,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 2,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1080
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1110
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1140
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 1170
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 600
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-07",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 600
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-08",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 600
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 840
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 870
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-07",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-07",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-07",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-07",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-07",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-08",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 630
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 840
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 870
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-07",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-07",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-07",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-07",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-08",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 780
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 810
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 840
+      },
+      {
+        "meeting_id": 7,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 870
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 600
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 600
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 600
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 840
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 870
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 840
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 870
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 840
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 870
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 840
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 870
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-09",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 840
+      },
+      {
+        "meeting_id": 9,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 870
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 600
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-01",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 600
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-02",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 600
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 840
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 1,
+        "date": "2026-12-03",
+        "minute": 870
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-01",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-01",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-01",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-01",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-01",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-02",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 630
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 840
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 2,
+        "date": "2026-12-03",
+        "minute": 870
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-01",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-01",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-01",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-01",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-02",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 660
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 840
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 3,
+        "date": "2026-12-03",
+        "minute": 870
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-01",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-01",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-01",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-02",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-02",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-02",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-02",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-02",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 690
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 840
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 4,
+        "date": "2026-12-03",
+        "minute": 870
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-01",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-01",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-02",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-02",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-02",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-02",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 720
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 750
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 780
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 810
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 840
+      },
+      {
+        "meeting_id": 10,
+        "user_id": 5,
+        "date": "2026-12-03",
+        "minute": 870
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 600
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 600
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 600
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 630
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 4,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-10",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-11",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 840
+      },
+      {
+        "meeting_id": 11,
+        "user_id": 5,
+        "date": "2026-12-12",
+        "minute": 870
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 600
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 600
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 600
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 840
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 1,
+        "date": "2026-12-13",
+        "minute": 870
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 630
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 840
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 2,
+        "date": "2026-12-13",
+        "minute": 870
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-11",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-12",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 660
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 690
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 720
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 750
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 780
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 810
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 840
+      },
+      {
+        "meeting_id": 12,
+        "user_id": 3,
+        "date": "2026-12-13",
+        "minute": 870
+      }
+    ],
+    "departure_regions": [
+      {
+        "meeting_id": 3,
+        "user_id": 2,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 3,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 4,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 5,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 1,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 2,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 3,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 4,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 4,
+        "user_id": 5,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      },
+      {
+        "meeting_id": 3,
+        "user_id": 1,
+        "province": "서울특별시",
+        "district": "노원구",
+        "time_revision": 1
+      }
+    ],
+    "meeting_events": [
+      {
+        "id": 1,
+        "meeting_id": 1,
+        "code": "legacy",
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 2,
+        "meeting_id": 2,
+        "code": "legacy",
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 3,
+        "meeting_id": 3,
+        "code": "legacy",
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 4,
+        "meeting_id": 4,
+        "code": "legacy",
+        "created_at": "2026-12-02 01:51:12"
+      },
+      {
+        "id": 7,
+        "meeting_id": 7,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 8,
+        "meeting_id": 8,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 9,
+        "meeting_id": 9,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 10,
+        "meeting_id": 9,
+        "code": "time_confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 11,
+        "meeting_id": 10,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 12,
+        "meeting_id": 10,
+        "code": "time_confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 13,
+        "meeting_id": 10,
+        "code": "confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 14,
+        "meeting_id": 11,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 15,
+        "meeting_id": 11,
+        "code": "time_confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 16,
+        "meeting_id": 11,
+        "code": "confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 17,
+        "meeting_id": 12,
+        "code": "created",
+        "created_at": "2026-12-02 11:22:24"
+      }
+    ],
+    "shortcuts": [
+      {
+        "id": 1,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "Notion",
+        "title": "프로젝트 문서",
+        "url": "https://www.notion.so/",
+        "description": "데모 예시 · 서비스 홈으로 연결"
+      },
+      {
+        "id": 2,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "Meet",
+        "title": "공동 회의실",
+        "url": "https://meet.google.com/",
+        "description": "데모 예시 · 서비스 홈으로 연결"
+      },
+      {
+        "id": 3,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "GitHub",
+        "title": "프로젝트 저장소",
+        "url": "https://github.com/",
+        "description": "데모 예시 · 서비스 홈으로 연결"
+      },
+      {
+        "id": 4,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "Google Drive",
+        "title": "공유 자료 폴더",
+        "url": "https://drive.google.com/",
+        "description": "데모 예시 · 서비스 홈으로 연결"
+      },
+      {
+        "id": 6,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "www.figma.com",
+        "title": "화면 디자인",
+        "url": "https://www.figma.com/",
+        "description": "Figma 서비스 첫 화면 · 공유 파일 예시"
+      },
+      {
+        "id": 7,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "www.seoultech.ac.kr",
+        "title": "학교 공지",
+        "url": "https://www.seoultech.ac.kr/",
+        "description": "학교 홈페이지 · 학교 링크도 등록할 수 있습니다."
+      },
+      {
+        "id": 8,
+        "project_id": 1,
+        "meeting_id": null,
+        "kind": "www.youtube.com",
+        "title": "발표 참고 영상",
+        "url": "https://www.youtube.com/",
+        "description": "YouTube 첫 화면 · 참고 자료 예시"
+      },
+      {
+        "id": 9,
+        "project_id": 4,
+        "meeting_id": null,
+        "kind": "www.notion.so",
+        "title": "스터디 자료",
+        "url": "https://www.notion.so/",
+        "description": "Notion 첫 화면 · 실제 비공개 문서가 아닙니다."
+      },
+      {
+        "id": 10,
+        "project_id": null,
+        "meeting_id": 7,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      },
+      {
+        "id": 11,
+        "project_id": null,
+        "meeting_id": 8,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      },
+      {
+        "id": 12,
+        "project_id": null,
+        "meeting_id": 9,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      },
+      {
+        "id": 13,
+        "project_id": null,
+        "meeting_id": 10,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      },
+      {
+        "id": 14,
+        "project_id": null,
+        "meeting_id": 11,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      },
+      {
+        "id": 15,
+        "project_id": null,
+        "meeting_id": 12,
+        "kind": "docs.google.com",
+        "title": "이번 약속 자료",
+        "url": "https://docs.google.com/",
+        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
+      }
+    ]
+  }
+}

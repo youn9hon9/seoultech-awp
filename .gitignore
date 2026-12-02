@@ -1,0 +1,14 @@
+node_modules/
+.data/
+test-results/
+playwright-report/
+.env
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.DS_Store
+*Zone.Identifier
+
+# Keep obsolete project archives out of the submission repository.
+docs/archive/
