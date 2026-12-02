@@ -1,0 +1,392 @@
+/* Shared compositions and controls; screen-specific calendar/heatmap geometry
+   remains in style.css. Foundations live in tokens.css. */
+.page h1,
+.group-workspace-heading h1,
+.login h1 {
+  font-size: var(--text-page);
+  font-weight: 750;
+  line-height: 1.4;
+}
+.page h2,
+dialog h2,
+.schedule-dialog h2,
+.group-workspace h2,
+.meeting-overview .overview-columns h2 {
+  font-size: var(--text-section);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.page h3 {
+  font-size: var(--text-item);
+}
+.meeting-overview .overview-next h2 {
+  font-size: var(--text-action);
+}
+.meta,
+small {
+  font-size: var(--text-caption);
+}
+.work-surface,
+.group-workspace,
+.meeting-overview {
+  background: var(--color-surface);
+  padding: var(--surface-padding);
+  border: 0;
+  border-radius: var(--radius-surface);
+  --section-divider: var(--color-divider);
+}
+.page:has(> .task-surface) {
+  max-width: 1224px;
+  padding: 24px 32px 64px;
+}
+.page:has(> .task-form-surface) {
+  max-width: 880px;
+}
+.task-surface > .panel,
+.task-surface > .form-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.task-surface > .page-heading,
+.task-heading {
+  padding-bottom: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-divider);
+}
+.task-surface > .link-section + .link-section {
+  border-top: 1px solid var(--color-divider);
+  margin-top: var(--space-6);
+}
+.task-surface > .link-section + a {
+  display: inline-block;
+  margin-top: var(--space-6);
+}
+.form-panel.stack {
+  gap: var(--space-6);
+}
+.form-panel > .primary,
+.form-panel > .row > .primary,
+.login form > button,
+.final-actions > .primary {
+  min-height: var(--control-height);
+}
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  min-height: var(--control-height);
+  border-radius: var(--radius-input);
+  padding: 12px 14px;
+  background: var(--color-field);
+}
+textarea {
+  min-height: 112px;
+}
+button,
+.button-link {
+  border-radius: var(--radius-input);
+}
+button.primary {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+button.primary:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+.button-link,
+button.secondary,
+.member-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 12px 18px;
+  border: 0;
+  background: var(--color-subtle);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  font-weight: 650;
+  text-decoration: none;
+  text-align: center;
+}
+.member-actions > .danger {
+  color: var(--color-danger);
+}
+.button-link:hover,
+button.secondary:hover:not(:disabled) {
+  background: var(--color-line);
+}
+.member-actions {
+  padding-top: var(--space-6);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--color-divider);
+  gap: var(--space-3);
+}
+.members-list .list-row {
+  padding: 20px 0;
+  gap: var(--space-4);
+}
+.members-list strong {
+  font-size: var(--text-item);
+  font-weight: 600;
+}
+.members-list small {
+  margin-top: var(--space-1);
+}
+.members-list .list-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.members-list .list-row > button {
+  flex-shrink: 0;
+}
+dialog {
+  padding: var(--space-8);
+  border-radius: var(--radius-surface);
+}
+dialog .buttons {
+  border-top: 1px solid var(--color-line);
+  padding-top: var(--space-6);
+  gap: var(--space-2);
+}
+dialog .buttons .destructive-entry {
+  margin-right: auto;
+  padding-inline: 10px;
+  min-height: var(--control-height);
+}
+button.danger-solid,
+button.danger-solid:hover:not(:disabled) {
+  background: var(--color-danger);
+  color: white;
+}
+/* A collapsed panel is reopened at the same left edge, never beside language. */
+.topbar .icon-button.menu-button {
+  width: auto;
+  height: var(--control-height);
+  min-height: var(--control-height);
+  flex-shrink: 0;
+  gap: var(--space-2);
+  padding: 10px 12px;
+  background: var(--color-subtle);
+  font-size: var(--text-label);
+}
+.topbar .icon-button.menu-button img {
+  opacity: 0.65;
+}
+.layout.collapsed .topbar {
+  padding-left: 16px;
+}
+/* Calendar toolbar and list belong to the same editing surface. */
+.timetable-toolbar {
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-divider);
+  align-items: center;
+}
+.timetable-toolbar > .row {
+  gap: var(--space-3);
+}
+.timetable-toolbar select {
+  min-height: var(--control-height);
+}
+.timetable-toolbar .schedule-add {
+  min-height: var(--control-height);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.schedule-add > span {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+.timetable-options summary {
+  padding: 12px;
+  border-radius: var(--radius-input);
+  background: var(--color-subtle);
+  color: var(--color-text);
+}
+.timetable-caption {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.schedule-color-0 {
+  --event-color: var(--schedule-blue);
+}
+.schedule-color-1 {
+  --event-color: var(--schedule-purple);
+}
+.schedule-color-2 {
+  --event-color: var(--schedule-sand);
+}
+.schedule-color-3 {
+  --event-color: var(--schedule-olive);
+}
+.schedule-color-4 {
+  --event-color: var(--schedule-rose);
+}
+.schedule-color-5 {
+  --event-color: var(--schedule-slate);
+}
+.week-event,
+.week-event:hover:not(:disabled),
+.schedule-dot {
+  background: var(--event-color);
+}
+.week-event {
+  border-radius: var(--radius-event);
+}
+.week-event strong {
+  font-size: var(--text-caption);
+}
+.schedule-list {
+  border-top: 1px solid var(--color-divider);
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+}
+.schedule-list > summary {
+  color: var(--color-text);
+  font-size: var(--text-section);
+  font-weight: 700;
+  padding: 4px 0 12px;
+}
+.schedule-list-row {
+  gap: var(--space-3);
+  min-height: 72px;
+  padding: 16px 0;
+}
+.schedule-list-row + .schedule-list-row {
+  border-top: 1px solid var(--color-line);
+}
+.schedule-list-row strong {
+  font-size: var(--text-item);
+  font-weight: 600;
+}
+.schedule-list-row small {
+  font-size: var(--text-caption);
+  margin-top: 4px;
+  font-weight: 400;
+}
+.schedule-edit-label {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.schedule-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  flex: 0 0 12px;
+}
+.schedule-dialog label:has([name="title"]) {
+  position: relative;
+}
+.schedule-dialog label > .schedule-dot {
+  position: absolute;
+  top: 5px;
+  right: 0;
+}
+.schedule-dialog .stack > [data-action="delete-entry"] {
+  align-self: flex-start;
+}
+.timetable-return {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.timetable-return > span {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+@media (max-width: 760px) {
+  .page:has(> .task-surface),
+  .page:has(> .group-workspace),
+  .page:has(> .meeting-overview) {
+    padding: 16px 12px 40px;
+  }
+  .work-surface {
+    padding: 24px 18px;
+  }
+  .topbar .icon-button.menu-button {
+    display: inline-flex;
+    padding: 8px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+  .topbar .menu-button span {
+    display: none;
+  }
+  .topbar .mobile-brand {
+    font-size: 22px;
+  }
+  .topbar {
+    padding-inline: 12px;
+  }
+  .member-actions > * {
+    flex: 1 1 130px;
+  }
+  dialog {
+    padding: var(--space-6);
+  }
+  dialog .buttons {
+    flex-wrap: wrap;
+  }
+  .timetable-toolbar {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .timetable-toolbar select {
+    max-width: none;
+    flex: 1 1 100%;
+  }
+  .timetable-toolbar > .row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .timetable-toolbar .schedule-add {
+    flex: 0 0 auto;
+  }
+  .schedule-list-row {
+    align-items: flex-start;
+  }
+  .schedule-list-row .schedule-dot {
+    margin-top: 6px;
+  }
+}
+/* Dialog actions remain in document flow so short mobile viewports can reach
+   schedule deletion controls without a sticky footer covering them. */
+.schedule-dialog .buttons {
+  position: static;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.members-list .list-row + .list-row {
+  border-top: 1px solid var(--color-line);
+}
+.timetable-options {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .week-event strong {
+    font-size: 11px;
+  }
+}
+.demo-session-note {
+  max-width: 1224px;
+  margin: 0 auto;
+  padding: 8px 32px 0;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+@media (max-width: 760px) {
+  .demo-session-note {
+    padding: 8px 20px;
+    font-size: 12px;
+  }
+}
