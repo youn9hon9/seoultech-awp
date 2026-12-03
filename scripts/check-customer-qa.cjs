@@ -107,7 +107,7 @@ const assert = require("node:assert/strict");
         return (
           await fetch(`/api/meetings/${id}/response`, {
             method: "PUT",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
             body: JSON.stringify({
               time_revision: 0,
               slots: [{ date, minute: Number(minute) }],

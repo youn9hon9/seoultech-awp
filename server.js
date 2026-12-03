@@ -4,6 +4,7 @@ const path = require("node:path");
 const express = require("express");
 const session = require("express-session");
 const authRoutes = require("./routes/auth");
+const limitAuth = require("./lib/auth-rate-limit");
 
 const secret = process.env.SESSION_SECRET;
 if (!secret || secret.length < 32) {
@@ -26,20 +27,43 @@ if (process.env.RENDER || process.env.VERCEL) app.set("trust proxy", 1);
 app.use(express.json({ limit: "100kb" }));
 app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
-  if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.get("origin")) {
-    try {
-      if (new URL(req.get("origin")).host !== req.get("host"))
-        return res.status(403).json({
-          message: req.get("Accept-Language")?.startsWith("en")
-            ? "Requests from another site are not allowed."
-            : "다른 사이트에서 보낸 요청은 허용하지 않습니다.",
-        });
-    } catch {
-      return res.status(403).json({
+  if (
+    req.path.startsWith("/api/") &&
+    !["GET", "HEAD", "OPTIONS"].includes(req.method)
+  ) {
+    const deny = (message, english) =>
+      res.status(403).json({
         message: req.get("Accept-Language")?.startsWith("en")
-          ? "Invalid request."
-          : "올바르지 않은 요청입니다.",
+          ? english
+          : message,
       });
+    // A cross-site form cannot set this custom header; cross-origin fetch
+    // needs a CORS preflight, which this server does not allow.
+    if (req.get("X-Moa-Request") !== "1")
+      return deny(
+        "요청을 확인할 수 없습니다. 화면을 새로고침하세요.",
+        "Request could not be verified. Refresh the page.",
+      );
+    if (req.get("Sec-Fetch-Site") === "cross-site")
+      return deny(
+        "다른 사이트에서 보낸 요청은 허용하지 않습니다.",
+        "Requests from another site are not allowed.",
+      );
+    const origin = req.get("origin");
+    if (origin) {
+      try {
+        const source = new URL(origin);
+        if (
+          source.host !== req.get("host") ||
+          source.protocol !== `${req.protocol}:`
+        )
+          return deny(
+            "다른 사이트에서 보낸 요청은 허용하지 않습니다.",
+            "Requests from another site are not allowed.",
+          );
+      } catch {
+        return deny("올바르지 않은 요청입니다.", "Invalid request.");
+      }
     }
   }
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -111,6 +135,7 @@ app.use("/api", (req, res, next) => {
   db.withConnection(lease.entry.db, next);
 });
 app.use("/api", require("./lib/api-feedback"));
+app.use("/api", limitAuth);
 app.post("/api/demo/start", (req, res, next) => {
   const manager = app.locals.demoSessions;
   const existing =

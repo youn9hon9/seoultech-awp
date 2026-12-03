@@ -102,6 +102,7 @@ async function api(path, method = "GET", body) {
       method,
       headers: {
         "Accept-Language": language,
+        ...(method === "GET" ? {} : { "X-Moa-Request": "1" }),
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

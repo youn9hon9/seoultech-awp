@@ -69,7 +69,7 @@ let browser;
     observe(HTMLTextAreaElement.prototype, "value", "value");
   });
   const api = async (route, method = "GET", data, status = 200) => {
-    const r = await c.request.fetch(base + "/api" + route, { method, data });
+    const r = await c.request.fetch(base + "/api" + route, { method, data, headers: { "X-Moa-Request": "1" } });
     const body = await r.json();
     assert.equal(r.status(), status, JSON.stringify(body));
     return body;

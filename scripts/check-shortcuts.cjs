@@ -83,6 +83,7 @@ let browser;
   assert.ok(m);
   const url = "https://example.edu/" + "long-path-".repeat(18);
   const created = await context.request.post(base + "/api/shortcuts", {
+    headers: { "X-Moa-Request": "1" },
     data: {
       scope: "meeting",
       scope_id: m.id,

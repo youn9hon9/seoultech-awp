@@ -53,7 +53,7 @@ const assert = require("node:assert/strict");
         async ({ url, method, data }) => {
           const r = await fetch("/api" + url, {
             method,
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
             body: data === undefined ? undefined : JSON.stringify(data),
           });
           if (!r.ok) throw Error(await r.text());

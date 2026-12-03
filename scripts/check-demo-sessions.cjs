@@ -137,6 +137,7 @@ let browser;
   assert.equal(
     (
       await normal.request.post(base + "/api/register", {
+        headers: { "X-Moa-Request": "1" },
         data: {
           name: "일반 사용자",
           email: "browser@example.test",
@@ -149,6 +150,7 @@ let browser;
   assert.equal(
     (
       await normal.request.post(base + "/api/login", {
+        headers: { "X-Moa-Request": "1" },
         data: { email: "browser@example.test", password: "NormalPassword123!" },
       })
     ).status(),
@@ -157,6 +159,7 @@ let browser;
   assert.equal(
     (
       await normal.request.post(base + "/api/projects", {
+        headers: { "X-Moa-Request": "1" },
         data: { name: "일반 계정 그룹" },
       })
     ).status(),

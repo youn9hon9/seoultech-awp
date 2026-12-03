@@ -51,6 +51,7 @@ let browser;
         r.fulfill({ contentType: "application/javascript", body: reference }),
       );
     await context.request.post(base + "/api/login", {
+      headers: { "X-Moa-Request": "1" },
       data: { email: "demo@moa.local", password: "MoaDemo2026!" },
     });
     const p = await context.newPage();

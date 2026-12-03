@@ -37,7 +37,7 @@ test('Google 로그인은 검증된 계정만 세션으로 연결하고 기존 �
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = (url, body) => fetch(`${base}${url}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https' },
+    headers: { 'Content-Type': 'application/json', 'X-Moa-Request': '1', 'X-Forwarded-Proto': 'https' },
     body: JSON.stringify(body),
   });
 

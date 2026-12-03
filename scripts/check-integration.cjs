@@ -54,6 +54,7 @@ let browser;
     const r = await context.request.fetch(base + "/api" + url, {
       method,
       data,
+      headers: { "X-Moa-Request": "1" },
     });
     return { status: r.status(), body: await r.json() };
   };

@@ -29,6 +29,7 @@ function client(cookie = "") {
           method,
           headers: {
             "Content-Type": "application/json",
+            "X-Moa-Request": "1",
             cookie: this.cookie,
             ...headers,
           },

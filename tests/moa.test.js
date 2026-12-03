@@ -28,6 +28,7 @@ function client(cookie = "") {
           method,
           headers: {
             "Content-Type": "application/json",
+            "X-Moa-Request": "1",
             cookie: this.cookie,
             ...headers,
           },
@@ -1127,4 +1128,30 @@ test("R11: 실제 쓰기 API는 서버 성공 메시지, 실패 메시지·상�
   assert.equal(deleted.message, "Deleted.");
   assert.equal((await a.c.req(`/projects/${a.p}`)).shortcuts.length, 0);
   assert.equal("message" in (await a.c.req("/workspace")), false);
+});
+
+test("CSRF: 변경 요청은 전용 헤더가 필요하고 다른 출처를 거부한다", async () => {
+  await ready;
+  const url = `http://127.0.0.1:${server.address().port}/api/login`;
+  const body = JSON.stringify({ email: "csrf@example.test", password: "wrong-password" });
+  const request = (headers) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body });
+  assert.equal((await request({})).status, 403);
+  assert.equal((await request({ "X-Moa-Request": "1", Origin: "https://other.example" })).status, 403);
+  assert.equal((await request({ "X-Moa-Request": "1", "Sec-Fetch-Site": "cross-site" })).status, 403);
+  assert.equal((await request({ "X-Moa-Request": "1" })).status, 401);
+});
+
+test("로그인: 같은 계정·IP의 연속 실패는 429와 재시도 시간을 반환한다", async () => {
+  await ready;
+  const url = `http://127.0.0.1:${server.address().port}/api/login`;
+  const body = JSON.stringify({ email: "rate-limit@example.test", password: "wrong-password" });
+  const request = () => fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
+    body,
+  });
+  for (let n = 0; n < 5; n++) assert.equal((await request()).status, 401);
+  const blocked = await request();
+  assert.equal(blocked.status, 429);
+  assert.ok(Number(blocked.headers.get("Retry-After")) > 0);
 });
