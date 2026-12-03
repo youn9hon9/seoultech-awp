@@ -94,7 +94,7 @@ let browser;
   await p.waitForFunction(
     () =>
       getComputedStyle(document.querySelector("dialog button[type=submit]"))
-        .backgroundColor === "rgb(173, 48, 48)",
+        .backgroundColor === "rgb(179, 38, 30)",
   );
   await p.locator("dialog [data-action=close]").click();
   const routes = [

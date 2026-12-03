@@ -1,18 +1,33 @@
-/* MOA foundations. Change shared design values here, not per screen. */
+/* Google-inspired MOA theme. Shared values for every screen and state. */
 :root {
-  --color-brand: #2ac1bc;
-  --color-brand-hover: #26b1ac;
-  --color-on-brand: #103d3c;
-  --color-canvas: #f5f6f8;
+  --color-brand: #0b57d0;
+  --color-brand-hover: #0842a0;
+  --color-on-brand: #ffffff;
+  --color-canvas: #f8fafd;
+  --color-chrome: #f0f4f9;
   --color-surface: #ffffff;
-  --color-subtle: #f2f4f6;
-  --color-field: #f9fafb;
-  --color-text: #191f28;
-  --color-muted: #626d7b;
-  --color-line: #e5e8eb;
-  --color-divider: #d4dae1;
-  --color-focus: #116663;
-  --color-danger: #ad3030;
+  --color-subtle: #e9eef6;
+  --color-field: #f0f4f9;
+  --color-selected: #d3e3fd;
+  --color-selected-hover: #c2d7f8;
+  --color-on-selected: #041e49;
+  --color-text: #1f1f1f;
+  --color-muted: #444746;
+  --color-line: #dde3ea;
+  --color-divider: #c4c7c5;
+  --color-focus: #0b57d0;
+  --color-danger: #b3261e;
+  --color-success: #146c2e;
+  /* Keep dark labels readable at every heat intensity. */
+  --color-heat-max: #8ab4f8;
+  --color-lavender: #eee6ff;
+  --color-mint: #e2f3ee;
+  --gradient-highlight: linear-gradient(
+    110deg,
+    var(--color-selected),
+    var(--color-lavender) 58%,
+    var(--color-mint)
+  );
   --text-page: 32px;
   --text-action: 24px;
   --text-section: 20px;
@@ -27,9 +42,10 @@
   --space-6: 24px;
   --space-8: 32px;
   --surface-padding: 32px;
-  --radius-surface: 16px;
-  --radius-input: 10px;
-  --radius-event: 4px;
+  --radius-surface: 28px;
+  --radius-input: 12px;
+  --radius-event: 8px;
+  --radius-pill: 999px;
   --control-height: 48px;
   --control-compact: 40px;
   --schedule-blue: #e6edf9;

@@ -128,7 +128,7 @@ const assert = require("node:assert/strict");
         .evaluate((el) => getComputedStyle(el).borderTopWidth),
       "0px",
     );
-    await click("약속 URL 공유");
+    await click("약속 초대하기");
     await dialog()
       .getByText("상대가 볼 수 있는 내용", { exact: true })
       .waitFor();
@@ -214,13 +214,19 @@ const assert = require("node:assert/strict");
     );
     await click("시간 응답 제출");
     await heading("시간 응답을 제출했습니다");
-    await page.locator(".summary-list li").first().waitFor();
+    assert.equal(
+      await page.locator(".response-details").getAttribute("open"),
+      null,
+    );
+    await page.locator(".response-details summary").click();
+    await page.locator(".response-days dt").first().waitFor();
     await click("결과 확인");
-    await heading("가능한 인원을 확인하세요");
-    await click("확정 시간 입력");
-    await page.getByLabel("시작 시간 *").fill("10:00");
-    await page.getByLabel("종료 시간 *").fill("11:00");
+    await heading("시간 현황");
+    await page.locator('[data-result="2026-12-07|600"]').click();
+    await page.locator('[data-result="2026-12-07|630"]').click();
     await click("시간 확정");
+    await page.locator(".confirmed-time").waitFor();
+    await click("장소 입력하기");
     await heading("만날 장소를 입력하세요");
     assert.equal(await page.locator("#origin-form").count(), 0);
     await page.getByLabel("장소명 *").fill("예시 카페");
@@ -246,9 +252,7 @@ const assert = require("node:assert/strict");
     );
     await page.screenshot({ path: "/tmp/moa-v3-share.png", fullPage: true });
     await click("약속으로");
-    await click("시간·장소 수정");
-    await page.getByLabel("시작 시간 *").fill("11:00");
-    await page.getByLabel("종료 시간 *").fill("12:00");
+    await click("장소 수정");
     await page.getByLabel("장소명 *").fill("변경한 예시 카페");
     assert.equal(await page.locator("[name=reset_origins]").count(), 0);
     await page.route("**/api/meetings/*/confirmation", (r) => r.abort());

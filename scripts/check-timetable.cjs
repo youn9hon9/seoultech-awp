@@ -53,7 +53,10 @@ const assert = require("node:assert/strict");
         async ({ url, method, data }) => {
           const r = await fetch("/api" + url, {
             method,
-            headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Moa-Request": "1",
+            },
             body: data === undefined ? undefined : JSON.stringify(data),
           });
           if (!r.ok) throw Error(await r.text());
@@ -63,6 +66,12 @@ const assert = require("node:assert/strict");
       );
     const goto = async (hash, selector) => {
       await p.goto(base + "/" + hash);
+      if (
+        hash === "#presets" &&
+        selector === ".schedule-week" &&
+        p.viewportSize().width <= 760
+      )
+        await p.locator("[data-action=schedule-view][data-view=week]").click();
       await p.locator(selector).first().waitFor();
     };
     await p.goto(base);
@@ -171,6 +180,9 @@ const assert = require("node:assert/strict");
     mp.on("pageerror", (e) => errors.push(e.message));
     mp.setDefaultTimeout(10000);
     await mp.goto(base + "/#presets");
+    await mp.locator(".schedule-list-row").first().waitFor();
+    assert.equal(await mp.locator(".schedule-week").isVisible(), false);
+    await mp.locator("[data-action=schedule-view][data-view=week]").tap();
     await mp.locator(".week-event").first().waitFor();
     assert.equal(await mp.locator(".week-column").count(), 5);
     assert.ok(await mp.locator(".schedule-week").isVisible());
@@ -229,6 +241,7 @@ const assert = require("node:assert/strict");
       place: "",
     });
     await mp.reload();
+    await mp.locator("[data-action=schedule-view][data-view=week]").tap();
     await mp.locator('.week-column[data-weekday="0"]').waitFor();
     assert.equal(await mp.locator(".week-column").count(), 7);
     assert.ok(await mp.locator("#show-weekend").isDisabled());

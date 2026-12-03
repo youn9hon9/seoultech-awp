@@ -107,7 +107,10 @@ const assert = require("node:assert/strict");
         return (
           await fetch(`/api/meetings/${id}/response`, {
             method: "PUT",
-            headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Moa-Request": "1",
+            },
             body: JSON.stringify({
               time_revision: 0,
               slots: [{ date, minute: Number(minute) }],
@@ -144,7 +147,7 @@ const assert = require("node:assert/strict");
     await mp.locator(".slot.shown").first().waitFor();
     const box = await mp.locator(".slot.shown").first().boundingBox();
     assert.ok(box.y < 500, `first input at ${box.y}`);
-    assert.ok(box.height >= 44 && box.height <= 60);
+    assert.ok(box.height >= 44 && box.height <= 64);
     await mp.screenshot({
       path: "/tmp/moa-qa-mobile-availability.png",
       fullPage: true,
@@ -226,7 +229,7 @@ const assert = require("node:assert/strict");
         Math.abs(navBefore[key] - navAfter[key]) < 2,
         `navigation ${key} shifted`,
       );
-    assert.equal(await p.locator(".step-nav button").count(), 4);
+    assert.equal(await p.locator(".step-nav button").count(), 3);
     await p
       .getByText("가능 시간은 모두가 응답하고, 방장이 최종 시간을 정합니다.", {
         exact: true,
@@ -239,6 +242,48 @@ const assert = require("node:assert/strict");
       await cell.getAttribute("data-detail"),
     );
     assert.doesNotMatch(await cell.innerText(), /\d+\s*\/\s*\d+/);
+    const meetingDetail = await p.evaluate(
+      (id) => fetch(`/api/meetings/${id}`).then((r) => r.json()),
+      m.id,
+    );
+    const details = await p
+      .locator("[data-result]")
+      .evaluateAll((cells) =>
+        cells.map((el) => ({
+          key: el.dataset.result,
+          detail: el.dataset.detail,
+        })),
+      );
+    for (const { key, detail } of details) {
+      const [date, minute] = key.split("|");
+      const ids = new Set(
+        meetingDetail.availability.find(
+          (s) => s.date === date && s.minute === Number(minute),
+        )?.available_user_ids || [],
+      );
+      const names = (predicate) =>
+        meetingDetail.members
+          .filter(predicate)
+          .map((u) => u.name)
+          .join(", ") || "없음";
+      const lines = detail.split("\n");
+      assert.equal(
+        lines[1],
+        "가능: " + names((u) => u.responded && ids.has(u.id)),
+      );
+      assert.equal(
+        lines[2],
+        "불가능: " + names((u) => u.responded && !ids.has(u.id)),
+      );
+      assert.equal(lines[3], "미응답: " + names((u) => !u.responded));
+    }
+    await p.mouse.move(0, 0);
+    const keyboardCell = p.locator("[data-result]").nth(1);
+    await keyboardCell.focus();
+    assert.equal(
+      await p.locator("#heatmap-detail").innerText(),
+      await keyboardCell.getAttribute("data-detail"),
+    );
     const colors = await p
       .locator("[data-result]")
       .evaluateAll((cells) => [
@@ -363,7 +408,7 @@ const assert = require("node:assert/strict");
     assert.equal((await ap.request.get(base + "/api/me")).status(), 401);
     await account.close();
     console.log(
-      "PASS visible workspace, group deletion in edit, steady four-step navigation, heat intensity/hover/touch, KST under Los Angeles timezone, password change and account deletion UI",
+      "PASS visible workspace, group deletion in edit, steady three-step navigation, heat intensity/hover/touch, KST under Los Angeles timezone, password change and account deletion UI",
     );
     await mp.setViewportSize({ width: 390, height: 844 });
     await mp.getByRole("button", { name: "그룹 목록 열기", exact: true }).tap();

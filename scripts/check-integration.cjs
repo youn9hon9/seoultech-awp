@@ -230,7 +230,7 @@ let browser;
   const mp = await mobile.newPage();
   mp.on("pageerror", (e) => errors.push(e.message));
   await mp.goto(base + "/#presets");
-  await mp.locator("[data-action=schedule-list]").click();
+  await mp.locator("[data-action=schedule-view][data-view=list]").click();
   assert.equal(
     await mp.locator(".schedule-list").evaluate((d) => d.open),
     true,
@@ -265,22 +265,35 @@ let browser;
     fullPage: false,
   });
   await mp.goto(base + "/#meeting/" + meeting.id + "/time-form");
-  await mp.locator("#time-form [name=start]").fill("10:00");
-  await mp.locator("#time-form [name=end]").fill("09:30");
-  await mp.locator("#time-form button[type=submit]").click();
-  await mp.locator("#time-form [name=end][aria-invalid=true]").waitFor();
-  assert.match(
-    await mp.locator("#time-form .error").textContent(),
-    /종료 시간은 시작 시간보다/,
+  await mp.locator("#time-decision-form").waitFor();
+  assert.ok(mp.url().endsWith("/results"));
+  assert.equal(
+    await mp.locator('input[type="time"], input[type="date"]').count(),
+    0,
   );
-  assert.equal(await mp.evaluate(() => document.activeElement.name), "end");
+  await mp.locator("[data-result].shown").nth(2).tap();
+  await mp.locator("[data-result].shown").nth(1).tap();
+  assert.match(
+    await mp.locator("#time-selection").textContent(),
+    /09:30–10:30/,
+  );
+  await mp.route("**/api/meetings/*/confirm-time", (r) => r.abort());
+  await mp.locator("#time-decision-form button[type=submit]").tap();
+  await mp
+    .locator("#time-decision-form .error")
+    .filter({ hasText: /./ })
+    .waitFor();
+  assert.match(
+    await mp.locator("#time-selection").textContent(),
+    /09:30–10:30/,
+  );
+  await mp.unroute("**/api/meetings/*/confirm-time");
   await mp.screenshot({
     path: "/tmp/moa-integrated-mobile-error.png",
     fullPage: false,
   });
-  await mp.goto(base + "/#meeting/" + meeting.id + "/response-sent");
   await mp.locator("[data-action=language]").click();
-  await mp.getByRole("heading", { name: "Availability submitted" }).waitFor();
+  await mp.getByRole("heading", { name: "Availability" }).waitFor();
   assert.ok(!(await mp.locator("main").textContent()).includes("departure"));
   await mp.screenshot({
     path: "/tmp/moa-integrated-english-response.png",

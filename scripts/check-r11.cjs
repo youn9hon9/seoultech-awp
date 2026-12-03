@@ -69,7 +69,11 @@ let browser;
     observe(HTMLTextAreaElement.prototype, "value", "value");
   });
   const api = async (route, method = "GET", data, status = 200) => {
-    const r = await c.request.fetch(base + "/api" + route, { method, data, headers: { "X-Moa-Request": "1" } });
+    const r = await c.request.fetch(base + "/api" + route, {
+      method,
+      data,
+      headers: { "X-Moa-Request": "1" },
+    });
     const body = await r.json();
     assert.equal(r.status(), status, JSON.stringify(body));
     return body;
@@ -106,6 +110,35 @@ let browser;
     },
     201,
   );
+  const invitation = await api(
+    "/invites",
+    "POST",
+    { scope: "meeting", id: m.id },
+    201,
+  );
+  const anonymous = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const visitorPage = await anonymous.newPage();
+  await visitorPage.goto(base + "/#join/" + invitation.token);
+  await visitorPage.locator("#auth-invitation strong").waitFor();
+  assert.equal(
+    await visitorPage.locator("#auth-invitation strong").textContent(),
+    meetingName,
+  );
+  assert.ok(
+    (await visitorPage.locator("#auth-invitation").textContent()).includes(
+      group,
+    ),
+  );
+  assert.equal(
+    await visitorPage
+      .locator("#auth-invitation script, #auth-invitation svg")
+      .count(),
+    0,
+  );
+  assert.equal(await visitorPage.evaluate(() => window.__xss), undefined);
+  await anonymous.close();
   const link = await api(
     "/shortcuts",
     "POST",
@@ -231,6 +264,34 @@ let browser;
   );
   assert.equal(await p.locator("dialog input[name=place]").inputValue(), place);
   await p.locator("dialog [data-action=close]").click();
+  await api(`/meetings/${m.id}/response`, "PUT", {
+    time_revision: 0,
+    slots: [{ date: "2026-12-07", minute: 540 }],
+  });
+  await p.goto(base + `/#meeting/${m.id}/results`);
+  const availableCell = p.locator('[data-result="2026-12-07|540"]');
+  await availableCell.hover();
+  assert.ok(
+    (await p.locator("#heatmap-detail").textContent()).includes(
+      "가능: " + user,
+    ),
+  );
+  await p.mouse.move(0, 0);
+  await p.locator('[data-result="2026-12-07|570"]').focus();
+  assert.ok(
+    (await p.locator("#heatmap-detail").textContent()).includes(
+      "불가능: " + user,
+    ),
+    JSON.stringify(await p.locator("#heatmap-detail").textContent()) +
+      " / " +
+      (await p
+        .locator('[data-result="2026-12-07|570"]')
+        .getAttribute("data-detail")),
+  );
+  assert.equal(
+    await p.locator("#heatmap-detail img, #heatmap-detail script").count(),
+    0,
+  );
   await api(`/meetings/${m.id}/confirm-time`, "POST", {
     date: "2026-12-07",
     start_min: 540,
@@ -264,7 +325,7 @@ let browser;
   await p.locator("[data-action=language]").click();
   await p
     .getByRole("heading", {
-      name: "Edit confirmed time and place",
+      name: "Edit confirmed place",
       exact: true,
     })
     .waitFor();

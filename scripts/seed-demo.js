@@ -7,7 +7,7 @@ module.exports = function seed(db) {
   const run = (sql, ...args) => db.prepare(sql).run(...args),
     hash = bcrypt.hashSync("MoaDemo2026!", 12);
   db.transaction(() => {
-    const users = ["민지", "준서", "서연", "도윤", "지우"].map((name, i) =>
+    const users = ["영홍", "준서", "서연", "도윤", "지우"].map((name, i) =>
       Number(
         run(
           "INSERT INTO users(name,email,password_hash) VALUES (?,?,?)",
@@ -22,7 +22,7 @@ module.exports = function seed(db) {
           "INSERT INTO projects(owner_id,name,description) VALUES (?,?,?)",
           users[0],
           "고급웹프로그래밍 팀플",
-          "시간과 장소를 함께 정하는 모아",
+          "01 · 시간 조율 시연 — 영홍이 방장입니다. 내 시간표 불러오기, 응답·미응답·가능 시간 없음 비교, 현황판 구간 선택을 확인하세요.",
         ).lastInsertRowid,
       ),
       p2 = Number(
@@ -30,7 +30,7 @@ module.exports = function seed(db) {
           "INSERT INTO projects(owner_id,name,description) VALUES (?,?,?)",
           users[0],
           "동아리 운영",
-          "정기 모임과 운영 회의",
+          "02 · 장소 조율 시연 — 시간은 이미 정해졌습니다. 영홍이 장소를 입력해 약속을 확정하는 흐름을 확인하세요.",
         ).lastInsertRowid,
       );
     for (const p of [p1, p2])

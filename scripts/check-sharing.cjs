@@ -125,7 +125,7 @@ let browser;
     return result.data;
   };
   const openInvite = async () => {
-    await p.locator(".topbar [data-action=invite]").click();
+    await p.locator(".resource-title [data-action=invite]").click();
     await p.locator("dialog button[type=submit]").click();
     await p.locator(".invite-qr").waitFor();
   };
@@ -171,7 +171,7 @@ let browser;
   );
   await p.locator("dialog [data-action=close]").click();
   await p.evaluate(() => (window.qrcode = undefined));
-  await p.locator(".topbar [data-action=invite]").click();
+  await p.locator(".resource-title [data-action=invite]").click();
   await p.locator("dialog button[type=submit]").click();
   await p
     .getByText("QR unavailable. Copy and share the invitation URL above.", {

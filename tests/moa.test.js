@@ -87,6 +87,54 @@ async function join(a, b, scope = "meeting") {
   return i;
 }
 const time = { date: "2026-12-07", start_min: 540, end_min: 630 };
+test("로그인 전 초대 요약은 유효 토큰의 이름만 공개하고 가입·상세 조회를 허용하지 않는다", async () => {
+  const a = await setup(),
+    anon = client();
+  const invitation = await a.c.req(
+    "/invites",
+    "POST",
+    { scope: "meeting", id: a.m },
+    201,
+  );
+  const before = db
+    .prepare("SELECT count(*) n FROM meeting_members WHERE meeting_id=?")
+    .get(a.m).n;
+  const summary = await anon.req(`/invites/${invitation.token}/summary`);
+  assert.deepEqual(summary, {
+    scope: "meeting",
+    name: "회의",
+    group_name: "프로젝트",
+    closed: false,
+  });
+  await anon.req(`/invites/${invitation.token}`, "GET", undefined, 401);
+  await anon.req(`/meetings/${a.m}`, "GET", undefined, 401);
+  assert.equal(
+    db
+      .prepare("SELECT count(*) n FROM meeting_members WHERE meeting_id=?")
+      .get(a.m).n,
+    before,
+  );
+  const group = await a.c.req(
+    "/invites",
+    "POST",
+    { scope: "project", id: a.p },
+    201,
+  );
+  assert.deepEqual(await anon.req(`/invites/${group.token}/summary`), {
+    scope: "project",
+    name: "프로젝트",
+    group_name: "프로젝트",
+    closed: false,
+  });
+  await a.c.req(
+    "/invites",
+    "POST",
+    { scope: "meeting", id: a.m, regenerate: true },
+    201,
+  );
+  await anon.req(`/invites/${invitation.token}/summary`, "GET", undefined, 410);
+  await anon.req("/invites/invalid/summary", "GET", undefined, 410);
+});
 test("필수 보안 1: 실패 로그인 동일 메시지와 401, 중복 이메일 409", async () => {
   const a = await account(),
     c = client();
@@ -255,6 +303,57 @@ test("학기당 프리셋 하나, 프리셋 초안은 원본과 응답 독립", 
   });
   await a.c.req(`/entries/${entry.id}`, "DELETE");
   assert.equal((await a.c.req(`/meetings/${a.m}`)).my_slots.length, 6);
+});
+test("시간별 참여자 ID는 제출 응답만 포함하고 미응답·빈 응답·외부 접근을 구분한다", async () => {
+  const a = await setup(),
+    b = await account(),
+    c = await account(),
+    outsider = await account();
+  const invitation = await join(a, b);
+  await c.c.req("/invites/join", "POST", {
+    token: invitation.token,
+    confirm_group_join: true,
+  });
+  await a.c.req(`/meetings/${a.m}/response`, "PUT", {
+    time_revision: 0,
+    slots: [{ date: "2026-12-07", minute: 540 }],
+  });
+  await b.c.req(`/meetings/${a.m}/response`, "PUT", {
+    time_revision: 0,
+    slots: [],
+  });
+  let result = await c.c.req(`/meetings/${a.m}`);
+  assert.deepEqual(result.availability[0].available_user_ids, [a.id]);
+  assert.equal(result.availability[0].available_count, 1);
+  assert.equal(result.members.find((u) => u.id === b.id).responded, 1);
+  assert.equal(result.members.find((u) => u.id === c.id).responded, 0);
+  await outsider.c.req(`/meetings/${a.m}`, "GET", undefined, 404);
+  await c.c.req(`/meetings/${a.m}/response`, "PUT", {
+    time_revision: 0,
+    slots: [{ date: "2026-12-07", minute: 540 }],
+  });
+  result = await b.c.req(`/meetings/${a.m}`);
+  assert.deepEqual(
+    new Set(result.availability[0].available_user_ids),
+    new Set([a.id, c.id]),
+  );
+  assert.equal(result.availability[0].available_count, 2);
+});
+test("현황판 시간 확정은 오래된 시간 버전을 거부하고 확정값을 보존한다", async () => {
+  const a = await setup();
+  await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", {
+    ...time,
+    time_revision: 0,
+  });
+  await a.c.req(
+    `/meetings/${a.m}/confirm-time`,
+    "POST",
+    { ...time, start_min: 570, time_revision: 0, reset_decisions: true },
+    409,
+  );
+  const m = await a.c.req(`/meetings/${a.m}`);
+  assert.equal(m.confirmed_start, time.start_min);
+  assert.equal(m.time_revision, 1);
 });
 test("가능 인원 집계→방장 시간·장소 직접 확정, 개인 정보·타임 버전 보호", async () => {
   const a = await setup(),
@@ -1133,23 +1232,43 @@ test("R11: 실제 쓰기 API는 서버 성공 메시지, 실패 메시지·상�
 test("CSRF: 변경 요청은 전용 헤더가 필요하고 다른 출처를 거부한다", async () => {
   await ready;
   const url = `http://127.0.0.1:${server.address().port}/api/login`;
-  const body = JSON.stringify({ email: "csrf@example.test", password: "wrong-password" });
-  const request = (headers) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body });
+  const body = JSON.stringify({
+    email: "csrf@example.test",
+    password: "wrong-password",
+  });
+  const request = (headers) =>
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body,
+    });
   assert.equal((await request({})).status, 403);
-  assert.equal((await request({ "X-Moa-Request": "1", Origin: "https://other.example" })).status, 403);
-  assert.equal((await request({ "X-Moa-Request": "1", "Sec-Fetch-Site": "cross-site" })).status, 403);
+  assert.equal(
+    (await request({ "X-Moa-Request": "1", Origin: "https://other.example" }))
+      .status,
+    403,
+  );
+  assert.equal(
+    (await request({ "X-Moa-Request": "1", "Sec-Fetch-Site": "cross-site" }))
+      .status,
+    403,
+  );
   assert.equal((await request({ "X-Moa-Request": "1" })).status, 401);
 });
 
 test("로그인: 같은 계정·IP의 연속 실패는 429와 재시도 시간을 반환한다", async () => {
   await ready;
   const url = `http://127.0.0.1:${server.address().port}/api/login`;
-  const body = JSON.stringify({ email: "rate-limit@example.test", password: "wrong-password" });
-  const request = () => fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
-    body,
+  const body = JSON.stringify({
+    email: "rate-limit@example.test",
+    password: "wrong-password",
   });
+  const request = () =>
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Moa-Request": "1" },
+      body,
+    });
   for (let n = 0; n < 5; n++) assert.equal((await request()).status, 401);
   const blocked = await request();
   assert.equal(blocked.status, 429);

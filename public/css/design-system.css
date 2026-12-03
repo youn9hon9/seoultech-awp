@@ -4,7 +4,7 @@
 .group-workspace-heading h1,
 .login h1 {
   font-size: var(--text-page);
-  font-weight: 750;
+  font-weight: 400;
   line-height: 1.4;
 }
 .page h2,
@@ -13,7 +13,7 @@ dialog h2,
 .group-workspace h2,
 .meeting-overview .overview-columns h2 {
   font-size: var(--text-section);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.5;
 }
 .page h3 {
@@ -85,7 +85,14 @@ textarea {
 }
 button,
 .button-link {
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-pill);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+  font-weight: 500;
+}
+button:hover:not(:disabled),
+.button-link:hover {
+  background: var(--color-selected-hover);
 }
 button.primary {
   background: var(--color-brand);
@@ -104,11 +111,11 @@ button.secondary,
   min-height: var(--control-height);
   padding: 12px 18px;
   border: 0;
-  background: var(--color-subtle);
-  color: var(--color-text);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
   font-size: var(--text-body);
   line-height: 1.5;
-  font-weight: 650;
+  font-weight: 500;
   text-decoration: none;
   text-align: center;
 }
@@ -117,7 +124,7 @@ button.secondary,
 }
 .button-link:hover,
 button.secondary:hover:not(:disabled) {
-  background: var(--color-line);
+  background: var(--color-selected-hover);
 }
 .member-actions {
   padding-top: var(--space-6);
@@ -372,6 +379,85 @@ button.danger-solid:hover:not(:disabled) {
 .timetable-options {
   flex-shrink: 0;
 }
+/* Quiet application chrome; blue is reserved for actions and selection. */
+.sidebar,
+.topbar {
+  background: var(--color-chrome);
+}
+.brand {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.sidebar .new {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.sidebar .new:hover:not(:disabled) {
+  background: var(--color-brand-hover);
+}
+.history a,
+.language-switch,
+.step-nav button,
+.language-choices span {
+  border-radius: var(--radius-pill);
+}
+.history a.selected,
+.language-switch,
+.date-picker button.active {
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}
+.step-nav button {
+  background: var(--color-subtle);
+}
+.step-nav button.active {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  box-shadow: none;
+  border-radius: var(--radius-pill);
+}
+/* Highlight only the group introduction and confirmed meeting details. */
+.group-workspace .group-workspace-heading {
+  background: var(--gradient-highlight);
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-surface);
+}
+.group-heading-actions {
+  flex-wrap: wrap;
+}
+.confirmed-panel,
+.task-surface > .confirmed-panel {
+  background: var(--gradient-highlight);
+  padding: var(--space-6);
+  border-radius: var(--radius-surface);
+}
+.confirmed-panel .final-actions > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* Preserve rectangular calendar geometry and the existing selection behavior. */
+.availability .slot,
+.availability.result-grid .heat-cell {
+  border-radius: var(--radius-event);
+}
+.slot[aria-pressed="true"] {
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}
+@media (max-width: 760px) {
+  .group-workspace .group-workspace-heading {
+    padding: var(--space-4);
+  }
+  .task-surface > .confirmed-panel {
+    padding: var(--space-4);
+  }
+  .group-heading-actions {
+    width: 100%;
+    gap: var(--space-2);
+  }
+}
 @media (max-width: 760px) {
   .week-event strong {
     font-size: 11px;
@@ -388,5 +474,404 @@ button.danger-solid:hover:not(:disabled) {
   .demo-session-note {
     padding: 8px 20px;
     font-size: 12px;
+  }
+}
+
+/* Availability is a coordinate grid, not a collection of floating buttons. */
+.availability-editor {
+  margin-top: var(--space-6);
+  padding: 0;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-event);
+  background: var(--color-divider);
+}
+.availability-editor .availability {
+  gap: 1px;
+  margin: 0;
+  background: var(--color-divider);
+}
+.availability-editor .grid-head,
+.availability-editor .time-label {
+  background: var(--color-chrome);
+  color: var(--color-text);
+}
+.availability-editor .grid-head {
+  padding: 12px 4px;
+  font-weight: 600;
+}
+.availability-editor .time-label {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.availability-editor .slot {
+  border: 0;
+  border-radius: 0;
+  background: var(--color-surface);
+  min-height: 38px;
+}
+.availability-editor .slot.busy {
+  background: var(--color-field);
+}
+.availability-editor .slot[aria-pressed="true"] {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 600;
+}
+.availability-editor .slot:hover:not([aria-pressed="true"]) {
+  background: var(--color-selected);
+}
+.availability-editor .slot:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
+}
+.response-receipt {
+  max-width: 720px;
+}
+.receipt-caption {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+}
+.response-receipt-summary {
+  padding: var(--space-6) 0;
+  margin-top: var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+}
+.receipt-count {
+  font-size: var(--text-item);
+  line-height: 1.7;
+}
+.receipt-count strong {
+  font-size: var(--text-action);
+  font-weight: 600;
+}
+.response-details {
+  margin-top: var(--space-4);
+}
+.response-details summary {
+  width: fit-content;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.response-days {
+  margin: var(--space-4) 0 0;
+}
+.response-days > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 14px 0;
+  border-top: 1px solid var(--color-line);
+}
+.response-days dt {
+  font-weight: 500;
+}
+.response-days dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-variant-numeric: tabular-nums;
+}
+.response-days dd span {
+  white-space: nowrap;
+}
+.receipt-actions {
+  margin-top: var(--space-6);
+}
+.confirmed-time {
+  margin: var(--space-6) 0;
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+}
+.confirmed-time-status {
+  color: var(--color-success);
+  font-weight: 600;
+  font-size: var(--text-label);
+}
+.confirmed-time-status span {
+  margin-right: 6px;
+}
+.confirmed-time-date {
+  margin-top: 12px;
+  color: var(--color-text);
+  font-size: var(--text-action);
+  font-weight: 500;
+}
+.confirmed-time-range {
+  margin-top: 4px;
+  color: var(--color-text);
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.confirmed-time-range small {
+  font-size: var(--text-caption);
+  color: var(--color-muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+.confirmed-time-pending {
+  margin-top: var(--space-3);
+  color: var(--color-muted);
+}
+.place-next-heading {
+  margin-top: var(--space-6);
+}
+.confirmed-facts dd.confirmed-date-time {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-action);
+}
+.confirmed-date-time strong {
+  font-size: 32px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .availability-editor .time-label {
+    display: none;
+  }
+  .availability-editor .slot.shown {
+    border-radius: 0;
+    min-height: 64px;
+  }
+  .response-days > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .confirmed-time-range {
+    font-size: 30px;
+  }
+  .confirmed-date-time strong {
+    font-size: 28px;
+  }
+}
+
+/* Slot details show submitted availability, separately from missing responses. */
+.heatmap-detail {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+/* Resource actions belong with their title, not global app preferences. */
+.resource-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.resource-title h1,
+.meeting-context-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.resource-title h1 {
+  margin: 0;
+}
+.meeting-context-title {
+  font-size: var(--text-section);
+  font-weight: 500;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.task-surface > .resource-title {
+  margin-bottom: 28px;
+}
+.resource-invite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  color: var(--color-muted);
+  background: var(--color-subtle);
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+.resource-invite svg {
+  flex: none;
+}
+.group-workspace-heading > div:first-child {
+  min-width: 0;
+}
+.grid-selection-help {
+  margin: 16px 0;
+  color: var(--color-muted);
+}
+.time-decision {
+  border-top: 1px solid var(--color-divider);
+  padding: 24px 0 8px;
+}
+.time-selection {
+  margin: 12px 0 8px;
+  font-size: var(--text-section);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.time-decision .row {
+  margin-top: 16px;
+}
+.availability.result-grid .heat-cell.time-chosen {
+  outline: 3px solid var(--color-brand);
+  outline-offset: -3px;
+}
+.availability.result-grid .heat-cell.time-chosen::after {
+  content: "✓";
+  color: var(--color-brand);
+  font-weight: 700;
+}
+.availability.result-grid .heat-cell:focus-visible {
+  outline: 3px solid var(--color-text);
+}
+.result-grid {
+  user-select: none;
+}
+@media (max-width: 760px) {
+  .resource-title {
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .resource-invite {
+    width: 44px;
+    padding: 10px;
+  }
+  .resource-invite > span {
+    display: none;
+  }
+  .task-surface > .resource-title {
+    margin-bottom: 20px;
+  }
+  .results-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .results-heading > .row {
+    flex-wrap: wrap;
+  }
+  .time-selection {
+    font-size: var(--text-item);
+  }
+  .time-change-consent {
+    align-items: flex-start;
+  }
+  .availability.result-grid .heat-cell.time-chosen::after {
+    position: absolute;
+    right: 12px;
+  }
+  .availability.result-grid .heat-cell {
+    position: relative;
+  }
+}
+
+/* Inspecting a cell must not move it away from the pointer or tapping finger. */
+.heatmap-detail {
+  height: calc(6.4em + 24px);
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  .task-surface > .resource-title {
+    margin-bottom: 16px;
+  }
+  .grid-drag-hint {
+    display: none;
+  }
+}
+
+/* QA: keep passive feedback clear of the active controls. */
+#toast {
+  pointer-events: none;
+  bottom: calc(
+    var(--action-area-height, 0px) + 16px + env(safe-area-inset-bottom)
+  );
+}
+.auth-invitation {
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+  overflow-wrap: anywhere;
+}
+.auth-invitation strong {
+  display: block;
+  margin: 8px 0;
+  font-size: var(--text-section);
+}
+.auth-invitation p {
+  margin: 8px 0;
+}
+.availability-sharing-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+.time-grid-navigation {
+  background: var(--color-surface);
+}
+.time-grid-navigation .heatmap-detail {
+  position: static;
+  box-shadow: none;
+}
+.mobile-schedule-mode {
+  display: none;
+}
+@media (max-width: 760px) {
+  .time-grid-navigation {
+    position: sticky;
+    top: var(--meeting-toolbar-height, 112px);
+    z-index: 12;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+  .time-grid-navigation .date-picker {
+    margin-top: 0;
+  }
+  .time-grid-navigation .heatmap-detail {
+    padding: 8px 12px;
+    height: calc(6.4em + 16px);
+  }
+  .sticky-actions {
+    background: var(--color-surface);
+  }
+  .mobile-schedule-mode {
+    display: flex;
+    gap: 8px;
+    margin: 8px 0 16px;
+  }
+  .mobile-schedule-mode button {
+    flex: 1;
+  }
+  .mobile-schedule-mode button[aria-pressed="true"] {
+    background: var(--color-selected);
+    color: var(--color-on-selected);
+  }
+  .timetable-surface[data-mobile-view="list"] .schedule-week,
+  .timetable-surface[data-mobile-view="list"] .weekend-toggle {
+    display: none;
+  }
+  .timetable-surface[data-mobile-view="week"] .schedule-list {
+    display: none;
+  }
+  .timetable-caption [data-action="schedule-list"] {
+    display: none;
+  }
+  .timetable-surface[data-mobile-view="list"] .schedule-list {
+    margin-top: 12px;
+  }
+  .schedule-list-row strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
   }
 }

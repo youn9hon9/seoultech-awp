@@ -62,13 +62,13 @@ button:hover:not(:disabled) {
 button.primary,
 .primary {
   background: var(--mint);
-  color: #103d3c;
+  color: var(--color-on-brand);
   border-color: var(--mint);
   font-weight: 700;
 }
 button.primary:hover:not(:disabled) {
-  background: #26b1ac;
-  border-color: #26b1ac;
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
 }
 button.ghost {
   border-color: transparent;
@@ -95,7 +95,7 @@ button.active {
   background: var(--selected);
 }
 :focus-visible {
-  outline: 3px solid #167d78;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 h1,
@@ -383,7 +383,7 @@ textarea::placeholder {
 }
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: #167d78;
+  accent-color: var(--color-focus);
   width: 18px;
   height: 18px;
   flex-shrink: 0;
@@ -615,12 +615,12 @@ label.option:has(input:checked) {
 }
 .slot[aria-pressed="true"] {
   border-color: var(--mint);
-  background: #edf3f2;
-  color: #24514f;
+  background: var(--color-selected);
+  color: var(--color-on-selected);
 }
 .slot.busy {
-  background: #e9ecea;
-  color: #737777;
+  background: var(--color-subtle);
+  color: var(--color-muted);
 }
 .date-picker {
   display: none;
@@ -655,10 +655,10 @@ label.option:has(input:checked) {
   vertical-align: -2px;
   margin-right: 5px;
   border-radius: 2px;
-  background: #edf3f2;
+  background: var(--color-selected);
 }
 .legend i.gray {
-  background: #e9ecea;
+  background: var(--color-subtle);
   border-color: #dce0de;
 }
 .confirmed {
@@ -673,7 +673,7 @@ label.option:has(input:checked) {
 }
 .success-mark {
   font-size: 14px;
-  color: #17625f;
+  color: var(--color-success);
   margin-bottom: 10px;
 }
 .login {
@@ -1296,11 +1296,11 @@ dialog .error {
 .language-choices input:checked + span {
   background: var(--mint);
   border-color: transparent;
-  color: #103d3c;
+  color: var(--color-on-brand);
   font-weight: 700;
 }
 .language-choices input:focus-visible + span {
-  outline: 3px solid #167d78;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 .sr-only {
@@ -1471,7 +1471,7 @@ button,
 }
 button.primary,
 .primary {
-  color: #103d3c;
+  color: var(--color-on-brand);
   background: var(--mint);
 }
 button:hover:not(:disabled),
@@ -1479,7 +1479,7 @@ button:hover:not(:disabled),
   background: #e5e8eb;
 }
 button.primary:hover:not(:disabled) {
-  background: #26b1ac;
+  background: var(--color-brand-hover);
 }
 button.small {
   min-height: 40px;
@@ -1744,13 +1744,13 @@ button.active {
 }
 .action-row.next-action {
   background: var(--mint);
-  color: #103d3c;
+  color: var(--color-on-brand);
 }
 .action-row.next-action small {
-  color: #164b49;
+  color: var(--color-on-brand);
 }
 .action-row.next-action:hover {
-  background: #26b1ac;
+  background: var(--color-brand-hover);
 }
 .action-row strong {
   font-size: 18px;
@@ -2442,7 +2442,11 @@ body.menu-open {
   width: 120px;
   height: 10px;
   border-radius: 3px;
-  background: linear-gradient(to right, #f2f4f6, var(--mint));
+  background: linear-gradient(
+    to right,
+    var(--color-subtle),
+    var(--color-heat-max)
+  );
 }
 .heatmap-detail {
   position: sticky;
@@ -2457,8 +2461,12 @@ body.menu-open {
   box-shadow: 0 2px 6px #191f280a;
 }
 .availability.result-grid .heat-cell {
-  background: color-mix(in srgb, var(--mint) calc(var(--heat) * 100%), #f2f4f6);
-  color: #123b3a;
+  background: color-mix(
+    in srgb,
+    var(--color-heat-max) calc(var(--heat) * 100%),
+    var(--color-subtle)
+  );
+  color: var(--color-on-selected);
   cursor: pointer;
   min-width: 0;
   border-radius: 4px;
@@ -2773,7 +2781,7 @@ body.menu-open {
   inset-inline: 0;
   pointer-events: none;
   z-index: 3;
-  background: rgb(42 193 188 / 16%);
+  background: color-mix(in srgb, var(--color-brand) 16%, transparent);
   outline: 1px solid var(--darkmint);
   outline-offset: -1px;
 }
@@ -3209,8 +3217,8 @@ body.menu-open {
 }
 input[aria-invalid="true"],
 select[aria-invalid="true"] {
-  border-color: #c53d43;
-  outline: 2px solid #c53d43;
+  border-color: var(--color-danger);
+  outline: 2px solid var(--color-danger);
   outline-offset: 2px;
 }
 .schedule-list {
@@ -3438,7 +3446,7 @@ select[aria-invalid="true"] {
   width: 36px;
   height: 36px;
   margin-top: 2px;
-  background: #f2f4f6;
+  background: var(--color-subtle);
   border-radius: 8px;
 }
 .shortcut-copy {
@@ -3503,7 +3511,7 @@ select[aria-invalid="true"] {
    Rules divide responsibilities; individual cards keep no outer border. */
 .group-workspace,
 .meeting-overview {
-  --section-divider: #d4dae1;
+  --section-divider: var(--color-divider);
 }
 .group-workspace h2,
 .meeting-overview .overview-columns h2 {

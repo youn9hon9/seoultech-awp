@@ -50,7 +50,7 @@ test("데모 쇼케이스: 기존 데이터 보존, 상태·역할·일정 예�
     assert.equal(counts.length, 3);
     assert.ok(new Set(counts.map((c) => c.n)).size > 1);
     const guest = db
-      .prepare("SELECT * FROM meetings WHERE name='외부 팀 발표 피드백'")
+      .prepare("SELECT * FROM meetings WHERE name='중간 발표 준비'")
       .get();
     assert.ok(
       db

@@ -66,6 +66,35 @@ let browser;
   const initial = await workspace(a),
     other = await workspace(b);
   assert.equal(initial.meetings.length, 10);
+  assert.match(await p.locator("#account-menu summary").textContent(), /영홍/);
+  assert.deepEqual(await p.locator(".history a").allTextContents(), [
+    "고급웹프로그래밍 팀플",
+    "동아리 운영",
+    "디자인 스터디",
+    "캡스톤디자인 3조",
+    "토익 스터디",
+  ]);
+  await p.goto(base + "/#groups");
+  await p.locator(".directory-row").first().waitFor();
+  assert.deepEqual(await p.locator(".directory-row strong").allTextContents(), [
+    "고급웹프로그래밍 팀플",
+    "동아리 운영",
+    "디자인 스터디",
+    "캡스톤디자인 3조",
+    "토익 스터디",
+  ]);
+  await p.screenshot({ path: "/tmp/moa-demo-scenarios.png", fullPage: true });
+  await p.goto(base + "/#group/2");
+  await p.locator(".place-pending").waitFor();
+  assert.equal(await p.locator(".place-pending .open-meeting").count(), 2);
+  await p.goto(base + "/#meeting/12/results");
+  await p.locator(".result-grid").waitFor();
+  assert.equal(await p.locator("#time-decision-form").count(), 0);
+  await p.goto(base + "/#group/6");
+  await p.getByRole("heading", { name: "토익 스터디", exact: true }).waitFor();
+  assert.equal(await p.locator(".open-meeting").count(), 0);
+  assert.equal(await p.locator(".people-list li").count(), 1);
+
   assert.notEqual(initial.demo.namespace, other.demo.namespace);
   assert.equal(
     (await a.cookies()).find((c) => c.name === "connect.sid").expires,

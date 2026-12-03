@@ -12,6 +12,41 @@ const {
 } = require("../lib/validation");
 const { purge } = require("../lib/lifecycle")(db);
 const router = express.Router();
+router.get("/invites/:token/summary", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  purge();
+  const token = req.params.token;
+  const invite =
+    /^[A-Za-z0-9_-]{32}$/.test(token) &&
+    get(
+      "SELECT * FROM invites WHERE token_hash=? AND expires_at>?",
+      crypto.createHash("sha256").update(token).digest("hex"),
+      Date.now(),
+    );
+  const resource =
+    invite &&
+    (invite.project_id
+      ? get(
+          "SELECT name,name group_name FROM projects WHERE id=?",
+          invite.project_id,
+        )
+      : get(
+          "SELECT m.name,p.name group_name,m.status FROM meetings m JOIN projects p ON p.id=m.project_id WHERE m.id=?",
+          invite.meeting_id,
+        ));
+  if (!resource)
+    fail(
+      410,
+      "초대 링크가 만료되었거나 유효하지 않습니다. 방장에게 새 링크를 요청하세요.",
+      "This invitation has expired or is invalid. Ask the host for a new link.",
+    );
+  res.json({
+    scope: invite.project_id ? "project" : "meeting",
+    name: resource.name,
+    group_name: resource.group_name,
+    closed: resource.status === "confirmed",
+  });
+});
 router.use(require("../middleware/requireAuth"));
 router.use((req, res, next) => {
   purge();
@@ -299,9 +334,12 @@ router.get("/meetings/:id", (req, res) => {
       uid,
     ),
     availability: all(
-      "SELECT date,minute,count(*) available_count FROM availability_slots WHERE meeting_id=? GROUP BY date,minute ORDER BY date,minute",
+      "SELECT s.date,s.minute,count(*) available_count,json_group_array(s.user_id) available_user_ids FROM availability_slots s JOIN meeting_members mm ON mm.meeting_id=s.meeting_id AND mm.user_id=s.user_id JOIN responses r ON r.meeting_id=s.meeting_id AND r.user_id=s.user_id WHERE s.meeting_id=? GROUP BY s.date,s.minute ORDER BY s.date,s.minute",
       m.id,
-    ),
+    ).map((slot) => ({
+      ...slot,
+      available_user_ids: JSON.parse(slot.available_user_ids),
+    })),
     my_origin:
       get(
         "SELECT province,district,time_revision FROM departure_regions WHERE meeting_id=? AND user_id=?",
@@ -357,6 +395,15 @@ router.post("/meetings/:id/confirm-time", (req, res) => {
   const m = meeting(req.params.id, req.session.userId, true),
     d = date(req.body.date),
     [start, end] = hours(req.body.start_min, req.body.end_min);
+  if (
+    req.body.time_revision !== undefined &&
+    req.body.time_revision !== m.time_revision
+  )
+    fail(
+      409,
+      "약속 시간이 변경되었습니다. 응답을 새로고침한 뒤 다시 선택하세요.",
+      "The meeting time changed. Refresh responses and choose again.",
+    );
   confirmWithinRange(m, d, start, end);
   const changed =
     m.confirmed_date &&

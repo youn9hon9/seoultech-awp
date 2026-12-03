@@ -62,6 +62,70 @@ async function visitor() {
   return c;
 }
 let regular;
+test("영홍 데모는 순서별 시연 목적·상태·역할과 빈 그룹을 유지한다", () => {
+  const sessions = make({
+    clock: () => Date.parse("2026-12-03T12:00:00+09:00"),
+  });
+  try {
+    const demo = sessions.create(),
+      d = demo.db;
+    assert.equal(demo.user.name, "영홍");
+    assert.deepEqual(sessions.info(demo).group_order, [1, 2, 4, 5, 6]);
+    const expected = [
+      [1, "고급웹프로그래밍 팀플", 1, "collecting", 4],
+      [2, "동아리 운영", 1, "origins", 2],
+      [4, "디자인 스터디", 1, "confirmed", 3],
+      [5, "캡스톤디자인 3조", 3, "collecting", 1],
+      [6, "토익 스터디", 1, null, 0],
+    ];
+    for (const [id, name, owner, status, count] of expected) {
+      const group = d.prepare("SELECT * FROM projects WHERE id=?").get(id);
+      assert.equal(group.name, name);
+      assert.equal(group.owner_id, owner);
+      assert.match(group.description, /시연/);
+      const meetings = d
+        .prepare("SELECT * FROM meetings WHERE project_id=?")
+        .all(id);
+      assert.equal(meetings.length, count);
+      assert.ok(
+        meetings.every((m) => m.status === status && m.host_id === owner),
+      );
+    }
+    assert.equal(
+      d
+        .prepare(
+          "SELECT count(*) n FROM responses WHERE meeting_id=12 AND user_id=1",
+        )
+        .get().n,
+      0,
+    );
+    assert.equal(
+      d.prepare("SELECT count(*) n FROM shortcuts WHERE project_id=6").get().n,
+      0,
+    );
+    assert.equal(
+      d
+        .prepare("SELECT count(*) n FROM project_members WHERE project_id=6")
+        .get().n,
+      1,
+    );
+    assert.equal(
+      d.prepare("SELECT count(*) n FROM departure_regions").get().n,
+      0,
+    );
+    assert.equal(
+      d
+        .prepare(
+          "SELECT count(*) n FROM meeting_members mm JOIN meetings m ON m.id=mm.meeting_id WHERE NOT EXISTS(SELECT 1 FROM project_members pm WHERE pm.project_id=m.project_id AND pm.user_id=mm.user_id)",
+        )
+        .get().n,
+      0,
+    );
+    assert.deepEqual(d.pragma("foreign_key_check"), []);
+  } finally {
+    sessions.closeAll();
+  }
+});
 test("임시 SQLite 방문자 격리, idle/absolute 만료, 용량 제한·진행 요청 해제", () => {
   let now = Date.parse("2026-12-02T12:00:00+09:00");
   const m = make({ clock: () => now, idleMs: 100, maxMs: 250, limit: 2 });

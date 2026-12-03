@@ -48,19 +48,19 @@ module.exports = function showcase(db, today = "2026-12-02") {
     const study = group(
       "디자인 스터디",
       users[1],
-      "매주 UI 사례를 읽고 함께 개선안을 정리합니다. (데모)",
+      "확정된 약속과 공통 자료를 확인하는 QA 예시입니다.",
       users,
     );
     const external = group(
-      "발표 피드백",
+      "캡스톤디자인 3조",
       users[2],
-      "발표 피드백을 함께 준비하는 그룹입니다.",
+      "04 · 참여자 권한 시연 — 서연이 방장이고 영홍은 참여자입니다. 시간 응답은 가능하지만 최종 시간·장소 결정과 방장 관리는 할 수 없습니다.",
       users,
     );
     group(
-      "새 스터디 준비",
+      "토익 스터디",
       users[0],
-      "아직 약속과 자료가 없는 그룹의 예시입니다.",
+      "05 · 처음 시작 시연 — 영홍 혼자 있는 빈 그룹입니다. 첫 약속 만들기, 그룹 초대, 공통 바로가기 등록을 직접 해보세요.",
       [users[0]],
     );
     const link = (scope, id, title, url, description) => {
@@ -237,7 +237,7 @@ module.exports = function showcase(db, today = "2026-12-02") {
     meeting(
       external,
       users[2],
-      "외부 팀 발표 피드백",
+      "중간 발표 준비",
       "collecting",
       9,
       "mixed",
