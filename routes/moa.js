@@ -40,7 +40,7 @@ function project(id, uid, owner = false) {
 }
 function meeting(id, uid, owner = false) {
   const m = get(
-    "SELECT m.*,p.name project_name FROM meetings m JOIN projects p ON p.id=m.project_id JOIN meeting_members mm ON mm.meeting_id=m.id WHERE m.id=? AND mm.user_id=?",
+    "SELECT m.*,p.name project_name FROM meetings m JOIN projects p ON p.id=m.project_id JOIN meeting_members mm ON mm.meeting_id=m.id JOIN project_members pm ON pm.project_id=m.project_id AND pm.user_id=mm.user_id WHERE m.id=? AND mm.user_id=?",
     id,
     uid,
   );
@@ -128,7 +128,7 @@ function excluded(scope, id, uid) {
     uid,
   );
 }
-function joinMeeting(id, uid) {
+function joinMeeting(id, uid, confirmGroupJoin = false) {
   const m = get("SELECT * FROM meetings WHERE id=?", id);
   if (!m) fail(404, "약속을 찾을 수 없습니다.", "Meeting not found.");
   if (
@@ -151,6 +151,22 @@ function joinMeeting(id, uid) {
       "방장이 재참여를 허용해야 합니다.",
       "The host must allow you to rejoin.",
     );
+  if (
+    !get(
+      "SELECT 1 FROM project_members WHERE project_id=? AND user_id=?",
+      m.project_id,
+      uid,
+    )
+  ) {
+    if (confirmGroupJoin !== true)
+      fail(
+        409,
+        "그룹 가입과 약속 참여를 함께 확인하세요.",
+        "Confirm joining the group and this meeting together.",
+        { code: "group_join_required" },
+      );
+    run("INSERT INTO project_members VALUES (?,?)", m.project_id, uid);
+  }
   run("INSERT INTO meeting_members VALUES (?,?)", id, uid);
   event(id, "member_joined");
 }
@@ -163,7 +179,7 @@ router.get("/workspace", (req, res) => {
       uid,
     ),
     meetings: all(
-      "SELECT m.*,p.name project_name,(SELECT count(*) FROM meeting_members WHERE meeting_id=m.id) member_count,(SELECT count(*) FROM responses WHERE meeting_id=m.id) response_count FROM meetings m JOIN projects p ON p.id=m.project_id JOIN meeting_members mm ON mm.meeting_id=m.id WHERE mm.user_id=? ORDER BY m.id DESC",
+      "SELECT m.*,p.name project_name,(SELECT count(*) FROM meeting_members WHERE meeting_id=m.id) member_count,(SELECT count(*) FROM responses WHERE meeting_id=m.id) response_count FROM meetings m JOIN projects p ON p.id=m.project_id JOIN meeting_members mm ON mm.meeting_id=m.id JOIN project_members pm ON pm.project_id=m.project_id AND pm.user_id=mm.user_id WHERE mm.user_id=? ORDER BY m.id DESC",
       uid,
     ),
   });
@@ -607,6 +623,14 @@ router.get("/invites/:token", (req, res) => {
       scope === "meeting"
         ? get("SELECT name FROM projects WHERE id=?", r.project_id).name
         : r.name,
+    group_id: scope === "meeting" ? r.project_id : r.id,
+    group_join_required:
+      scope === "meeting" &&
+      !get(
+        "SELECT 1 FROM project_members WHERE project_id=? AND user_id=?",
+        r.project_id,
+        uid,
+      ),
     start_date: r.start_date,
     end_date: r.end_date,
     day_start: r.day_start,
@@ -646,7 +670,7 @@ router.post("/invites/join", (req, res) => {
       );
       return { scope: "project", id: i.project_id };
     }
-    joinMeeting(i.meeting_id, uid);
+    joinMeeting(i.meeting_id, uid, req.body.confirm_group_join === true);
     return { scope: "meeting", id: i.meeting_id };
   })();
   res.json(result);
@@ -671,12 +695,19 @@ for (const scope of ["project", "meeting"]) {
         "이 그룹에서 방장인 약속을 먼저 양도하거나 삭제하세요.",
         "Transfer or delete the meetings you host before leaving this group.",
       );
-    if (scope === "project")
+    if (scope === "project") {
+      for (const m of all(
+        "SELECT m.id FROM meetings m JOIN meeting_members mm ON mm.meeting_id=m.id WHERE m.project_id=? AND mm.user_id=?",
+        id,
+        uid,
+      ))
+        event(m.id, kick ? "member_removed" : "member_left");
       run(
         "DELETE FROM meeting_members WHERE user_id=? AND meeting_id IN (SELECT id FROM meetings WHERE project_id=?)",
         uid,
         id,
       );
+    }
     run(
       `DELETE FROM ${scope}_members WHERE ${scope}_id=? AND user_id=?`,
       id,

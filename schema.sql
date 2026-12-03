@@ -110,4 +110,20 @@ CREATE TRIGGER IF NOT EXISTS meeting_retention_update
   ELSE unixepoch(NEW.end_date || 'T00:00:00+09:00') + 86400 END + 604800)*1000
  WHERE id=NEW.id;
 END;
-PRAGMA user_version=4;
+-- Every meeting participant must belong to its parent group.
+CREATE TRIGGER IF NOT EXISTS meeting_member_group_insert BEFORE INSERT ON meeting_members
+WHEN NOT EXISTS(SELECT 1 FROM meetings m JOIN project_members pm ON pm.project_id=m.project_id WHERE m.id=NEW.meeting_id AND pm.user_id=NEW.user_id)
+BEGIN SELECT RAISE(ABORT, 'meeting membership requires group membership'); END;
+CREATE TRIGGER IF NOT EXISTS meeting_member_group_update BEFORE UPDATE OF meeting_id,user_id ON meeting_members
+WHEN NOT EXISTS(SELECT 1 FROM meetings m JOIN project_members pm ON pm.project_id=m.project_id WHERE m.id=NEW.meeting_id AND pm.user_id=NEW.user_id)
+BEGIN SELECT RAISE(ABORT, 'meeting membership requires group membership'); END;
+CREATE TRIGGER IF NOT EXISTS meeting_group_move BEFORE UPDATE OF project_id ON meetings
+WHEN EXISTS(SELECT 1 FROM meeting_members mm WHERE mm.meeting_id=OLD.id AND NOT EXISTS(SELECT 1 FROM project_members pm WHERE pm.project_id=NEW.project_id AND pm.user_id=mm.user_id))
+BEGIN SELECT RAISE(ABORT, 'meeting participants must belong to destination group'); END;
+CREATE TRIGGER IF NOT EXISTS group_member_key_update BEFORE UPDATE OF project_id,user_id ON project_members
+WHEN (OLD.project_id!=NEW.project_id OR OLD.user_id!=NEW.user_id) AND EXISTS(SELECT 1 FROM meeting_members mm JOIN meetings m ON m.id=mm.meeting_id WHERE m.project_id=OLD.project_id AND mm.user_id=OLD.user_id)
+BEGIN SELECT RAISE(ABORT, 'leave meetings before changing group membership'); END;
+CREATE TRIGGER IF NOT EXISTS group_member_departure AFTER DELETE ON project_members BEGIN
+ DELETE FROM meeting_members WHERE user_id=OLD.user_id AND meeting_id IN (SELECT id FROM meetings WHERE project_id=OLD.project_id);
+END;
+PRAGMA user_version=5;

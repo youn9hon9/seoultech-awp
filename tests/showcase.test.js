@@ -59,13 +59,20 @@ test("데모 쇼케이스: 기존 데이터 보존, 상태·역할·일정 예�
         )
         .get(guest.id),
     );
-    assert.equal(
+    assert.ok(
       db
         .prepare(
           "SELECT 1 FROM project_members WHERE project_id=? AND user_id=1",
         )
         .get(guest.project_id),
-      undefined,
+    );
+    assert.equal(
+      db
+        .prepare(
+          "SELECT count(*) n FROM meeting_members mm JOIN meetings m ON m.id=mm.meeting_id WHERE NOT EXISTS(SELECT 1 FROM project_members pm WHERE pm.project_id=m.project_id AND pm.user_id=mm.user_id)",
+        )
+        .get().n,
+      0,
     );
     const before = db.prepare("SELECT count(*) n FROM meetings").get().n;
     assert.deepEqual(show(db, "2026-12-02"), {

@@ -54,8 +54,8 @@ module.exports = function showcase(db, today = "2026-12-02") {
     const external = group(
       "발표 피드백",
       users[2],
-      "외부 팀의 피드백 약속을 위한 예시 그룹입니다.",
-      users.slice(1),
+      "발표 피드백을 함께 준비하는 그룹입니다.",
+      users,
     );
     group(
       "새 스터디 준비",

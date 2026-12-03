@@ -79,7 +79,10 @@ async function join(a, b, scope = "meeting") {
     { scope, id: scope === "meeting" ? a.m : a.p },
     201,
   );
-  await b.c.req("/invites/join", "POST", { token: i.token });
+  await b.c.req("/invites/join", "POST", {
+    token: i.token,
+    confirm_group_join: true,
+  });
   return i;
 }
 const time = { date: "2026-12-07", start_min: 540, end_min: 630 };
@@ -137,7 +140,7 @@ test("필수 보안 3: 로그아웃 이전 쿠키 재사용은 401", async () =>
   await a.c.req("/logout", "POST", {});
   await old.req("/me", "GET", undefined, 401);
 });
-test("프로젝트 참여자는 모임 생성·공유 가능, 모임 전용 초대는 프로젝트 권한 없음", async () => {
+test("그룹 멤버의 약속 생성·공유, 외부 초대는 그룹 가입 후 대상 약속만 참여", async () => {
   const a = await setup(),
     b = await account(),
     c = await account();
@@ -150,11 +153,14 @@ test("프로젝트 참여자는 모임 생성·공유 가능, 모임 전용 초�
     { scope: "meeting", id: m.id },
     201,
   );
-  await c.c.req("/invites/join", "POST", { token: i.token });
+  await c.c.req("/invites/join", "POST", {
+    token: i.token,
+    confirm_group_join: true,
+  });
   const detail = await c.c.req(`/meetings/${m.id}`);
-  assert.equal(detail.project_access, false);
+  assert.equal(detail.project_access, true);
   assert.deepEqual(detail.project_shortcuts, []);
-  await c.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+  await c.c.req(`/projects/${a.p}`);
   await c.c.req(`/meetings/${a.m}`, "GET", undefined, 404);
   const j = await c.c.req("/invites", "POST", { scope: "meeting", id: m.id });
   assert.equal(j.token, i.token);
@@ -197,7 +203,12 @@ test("초대 최초 발급+5회 재발급, 기존 링크 폐기와 참여자의 
     );
     assert.equal(r.reissues, n);
   }
-  await b.c.req("/invites/join", "POST", { token: i.token }, 404);
+  await b.c.req(
+    "/invites/join",
+    "POST",
+    { token: i.token, confirm_group_join: true },
+    404,
+  );
   await a.c.req(
     "/invites",
     "POST",
@@ -312,14 +323,28 @@ test("진행 중 참가·탈퇴·강퇴·재참여 허용, 확정 후 신규 참
     c = await account(),
     i = await join(a, b);
   await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
-  await c.c.req("/invites/join", "POST", { token: i.token });
+  await c.c.req("/invites/join", "POST", {
+    token: i.token,
+    confirm_group_join: true,
+  });
   await b.c.req(`/meetings/${a.m}/leave`, "POST", {});
   await b.c.req(`/meetings/${a.m}`, "GET", undefined, 404);
-  await b.c.req("/invites/join", "POST", { token: i.token });
+  await b.c.req("/invites/join", "POST", {
+    token: i.token,
+    confirm_group_join: true,
+  });
   await a.c.req(`/meetings/${a.m}/members/${b.id}`, "DELETE", {});
-  await b.c.req("/invites/join", "POST", { token: i.token }, 403);
+  await b.c.req(
+    "/invites/join",
+    "POST",
+    { token: i.token, confirm_group_join: true },
+    403,
+  );
   await a.c.req(`/meetings/${a.m}/members/${b.id}/restore`, "POST", {});
-  await b.c.req("/invites/join", "POST", { token: i.token });
+  await b.c.req("/invites/join", "POST", {
+    token: i.token,
+    confirm_group_join: true,
+  });
   await a.c.req(`/meetings/${a.m}/leave`, "POST", {}, 409);
   await b.c.req(`/meetings/${a.m}/leave`, "POST", {});
   await a.c.req(`/meetings/${a.m}/confirm-place`, "POST", {
@@ -327,7 +352,12 @@ test("진행 중 참가·탈퇴·강퇴·재참여 허용, 확정 후 신규 참
     region: "지역",
     time_revision: 1,
   });
-  await b.c.req("/invites/join", "POST", { token: i.token }, 409);
+  await b.c.req(
+    "/invites/join",
+    "POST",
+    { token: i.token, confirm_group_join: true },
+    409,
+  );
 });
 test("이름 재입력 삭제, 만료 자동 정리, HTTPS 링크 CRUD와 이전 투표 API 제거", async () => {
   const a = await setup();
