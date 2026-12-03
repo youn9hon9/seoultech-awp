@@ -226,8 +226,8 @@ app.use((err, req, res, next) => {
 
 if (require.main === module) {
   const port = process.env.PORT || 3000;
-  app.listen(port, () =>
-    console.log(`Server running at http://localhost:${port}`),
+  const server = app.listen(port, "0.0.0.0", () =>
+    console.log(`Server listening on port ${server.address().port}`),
   );
 }
 

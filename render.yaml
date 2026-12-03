@@ -1,0 +1,20 @@
+# Free preview: all SQLite data is temporary, including regular accounts.
+# Deploy manually so a code push does not unexpectedly reset the preview data.
+services:
+  - type: web
+    name: seoultech-awp
+    runtime: node
+    branch: main
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: /tmp/moa/moa.db
