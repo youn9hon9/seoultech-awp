@@ -885,3 +885,246 @@ test("모든 HTTPS 바로가기: 서비스 입력 없이 등록·수정, 범위 
     await a.c.req(`/shortcuts/${s.id}`, "DELETE");
   }
 });
+
+test("약속 초대: 미리보기·미확인은 가입 없음, 명시 확인 후 원자적 가입, 중복·기존 멤버", async () => {
+  const a = await setup(),
+    b = await account();
+  const second = (
+    await a.c.req(
+      `/projects/${a.p}/meetings`,
+      "POST",
+      { ...input, name: "다른 약속" },
+      201,
+    )
+  ).id;
+  const invite = await a.c.req(
+    "/invites",
+    "POST",
+    { scope: "meeting", id: a.m },
+    201,
+  );
+  const preview = await b.c.req("/invites/" + invite.token);
+  assert.equal(preview.group_join_required, true);
+  assert.equal(preview.group_id, a.p);
+  for (const confirm of [undefined, false, "true"]) {
+    const error = await b.c.req(
+      "/invites/join",
+      "POST",
+      { token: invite.token, confirm_group_join: confirm },
+      409,
+    );
+    assert.equal(error.code, "group_join_required");
+  }
+  await b.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+  await b.c.req(`/meetings/${a.m}/join`, "POST", {}, 404);
+  assert.equal(
+    db
+      .prepare("SELECT count(*) n FROM meeting_members WHERE user_id=?")
+      .get(b.id).n,
+    0,
+  );
+  await b.c.req("/invites/join", "POST", {
+    token: invite.token,
+    confirm_group_join: true,
+  });
+  assert.equal(
+    (await b.c.req("/invites/" + invite.token)).group_join_required,
+    false,
+  );
+  assert.equal((await b.c.req(`/projects/${a.p}`)).meetings.length, 2);
+  await b.c.req(`/meetings/${second}`, "GET", undefined, 404);
+  await b.c.req("/invites/join", "POST", { token: invite.token });
+  assert.equal(
+    db
+      .prepare("SELECT count(*) n FROM project_members WHERE user_id=?")
+      .get(b.id).n,
+    1,
+  );
+  await b.c.req(`/meetings/${a.m}/leave`, "POST", {});
+  await b.c.req(`/projects/${a.p}`);
+  await b.c.req("/invites/join", "POST", { token: invite.token });
+});
+
+test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹 유지, 링크 우회 차단·명시 재가입", async () => {
+  const a = await setup(),
+    b = await account(),
+    other = await setup();
+  const invite = await join(a, b);
+  await join(other, b);
+  const second = (
+    await a.c.req(
+      `/projects/${a.p}/meetings`,
+      "POST",
+      { ...input, name: "두 번째" },
+      201,
+    )
+  ).id;
+  await b.c.req(`/meetings/${second}/join`, "POST", {});
+  for (const id of [a.m, second]) {
+    await b.c.req(`/meetings/${id}/response`, "PUT", {
+      time_revision: 0,
+      slots: [{ date: input.start_date, minute: 540 }],
+    });
+    await a.c.req(`/meetings/${id}/confirm-time`, "POST", time);
+    await b.c.req(`/meetings/${id}/origin`, "PUT", {
+      time_revision: 1,
+      province: "서울특별시",
+      district: "노원구",
+    });
+  }
+  await a.c.req(`/meetings/${second}/confirm-place`, "POST", {
+    time_revision: 1,
+    name: "회의실",
+    region: "교내",
+  });
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {});
+  for (const id of [a.m, second]) {
+    await b.c.req(`/meetings/${id}`, "GET", undefined, 404);
+    for (const table of [
+      "meeting_members",
+      "responses",
+      "availability_slots",
+      "departure_regions",
+    ])
+      assert.equal(
+        db
+          .prepare(
+            `SELECT count(*) n FROM ${table} WHERE meeting_id=? AND user_id=?`,
+          )
+          .get(id, b.id).n,
+        0,
+      );
+  }
+  assert.equal((await a.c.req(`/meetings/${second}`)).place_name, "회의실");
+  await b.c.req(`/meetings/${other.m}`);
+  await b.c.req("/invites/join", "POST", { token: invite.token }, 409);
+  await b.c.req("/invites/join", "POST", {
+    token: invite.token,
+    confirm_group_join: true,
+  });
+  await a.c.req(`/projects/${a.p}/members/${b.id}`, "DELETE", {});
+  await b.c.req("/invites/" + invite.token, "GET", undefined, 403);
+  await b.c.req(
+    "/invites/join",
+    "POST",
+    { token: invite.token, confirm_group_join: true },
+    403,
+  );
+  const groupInvite = await a.c.req(
+    "/invites",
+    "POST",
+    { scope: "project", id: a.p },
+    201,
+  );
+  await b.c.req("/invites/join", "POST", { token: groupInvite.token }, 403);
+  await a.c.req(`/projects/${a.p}/members/${b.id}/restore`, "POST", {});
+  await b.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+  await b.c.req("/invites/join", "POST", {
+    token: invite.token,
+    confirm_group_join: true,
+  });
+  assert.equal((await b.c.req(`/meetings/${a.m}`)).my_response, false);
+});
+
+test("초대 실패는 그룹 가입도 rollback, 약속 강퇴는 그룹 유지·그룹 재가입으로 우회 불가", async () => {
+  const a = await setup(),
+    b = await account(),
+    c = await account();
+  const i = await join(a, b);
+  await a.c.req(`/meetings/${a.m}/members/${b.id}`, "DELETE", {});
+  await b.c.req(`/projects/${a.p}`);
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {});
+  await b.c.req(
+    "/invites/join",
+    "POST",
+    { token: i.token, confirm_group_join: true },
+    403,
+  );
+  await b.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+  await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
+  await a.c.req(`/meetings/${a.m}/confirm-place`, "POST", {
+    time_revision: 1,
+    name: "확정 장소",
+  });
+  await c.c.req(
+    "/invites/join",
+    "POST",
+    { token: i.token, confirm_group_join: true },
+    409,
+  );
+  await c.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+  // A forced failure after group INSERT must roll back the whole acceptance.
+  await a.c.req(`/meetings/${a.m}/reopen`, "POST", { reset_decisions: true });
+  db.exec(
+    `CREATE TRIGGER fail_join BEFORE INSERT ON meeting_members WHEN NEW.user_id=${c.id} BEGIN SELECT RAISE(ABORT,'test rollback'); END`,
+  );
+  try {
+    await c.c.req(
+      "/invites/join",
+      "POST",
+      { token: i.token, confirm_group_join: true },
+      409,
+    );
+  } finally {
+    db.exec("DROP TRIGGER fail_join");
+  }
+  await c.c.req(`/projects/${a.p}`, "GET", undefined, 404);
+});
+
+test("그룹 탈퇴·강퇴는 소속 약속 방장 양도 전 거절하고 상태 보존", async () => {
+  const a = await setup(),
+    b = await account();
+  await join(a, b);
+  const hosted = await b.c.req(`/projects/${a.p}/meetings`, "POST", input, 201);
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {}, 409);
+  await a.c.req(`/projects/${a.p}/members/${b.id}`, "DELETE", {}, 409);
+  await b.c.req(`/projects/${a.p}`);
+  await b.c.req(`/meetings/${hosted.id}`);
+  await a.c.req(`/meetings/${hosted.id}/join`, "POST", {});
+  await b.c.req(`/meetings/${hosted.id}/transfer-host`, "POST", {
+    user_id: a.id,
+    confirm: true,
+  });
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {});
+  await b.c.req(`/meetings/${hosted.id}`, "GET", undefined, 404);
+});
+
+test("R11: 실제 쓰기 API는 서버 성공 메시지, 실패 메시지·상태 보존, 한/영 응답", async () => {
+  const a = await setup();
+  const created = await a.c.req(
+    "/shortcuts",
+    "POST",
+    {
+      scope: "project",
+      scope_id: a.p,
+      title: "메시지 검증",
+      url: "https://example.com",
+    },
+    201,
+  );
+  assert.equal(created.message, "등록했습니다.");
+  const edited = await a.c.req(
+    `/shortcuts/${created.id}`,
+    "PATCH",
+    { title: "변경", url: "https://example.org" },
+    200,
+    { "Accept-Language": "en" },
+  );
+  assert.equal(edited.message, "Changes saved.");
+  assert.equal((await a.c.req(`/projects/${a.p}`)).shortcuts[0].title, "변경");
+  const failed = await a.c.req(
+    `/shortcuts/${created.id}`,
+    "PATCH",
+    { title: "실패", url: "javascript:alert(1)" },
+    400,
+  );
+  assert.equal(typeof failed.message, "string");
+  assert.notEqual(failed.message, "변경 내용을 저장했습니다.");
+  assert.equal((await a.c.req(`/projects/${a.p}`)).shortcuts[0].title, "변경");
+  const deleted = await a.c.req(`/shortcuts/${created.id}`, "DELETE", {}, 200, {
+    "Accept-Language": "en",
+  });
+  assert.equal(deleted.message, "Deleted.");
+  assert.equal((await a.c.req(`/projects/${a.p}`)).shortcuts.length, 0);
+  assert.equal("message" in (await a.c.req("/workspace")), false);
+});

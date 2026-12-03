@@ -18,7 +18,10 @@
     "test:sharing": "node scripts/check-sharing.cjs",
     "test:shortcuts": "node scripts/check-shortcuts.cjs",
     "test:design": "node scripts/check-design-system.cjs",
-    "test:demo-sessions": "node scripts/check-demo-sessions.cjs"
+    "test:demo-sessions": "node scripts/check-demo-sessions.cjs",
+    "test:membership": "node scripts/check-membership.cjs",
+    "test:r11": "node scripts/check-r11.cjs",
+    "test:r11-layout": "node scripts/check-r11-layout.cjs"
   },
   "engines": {
     "node": ">=22"

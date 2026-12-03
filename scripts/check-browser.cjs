@@ -155,24 +155,22 @@ const assert = require("node:assert/strict");
     await gp.goto(inviteUrl);
     await gp.getByRole("heading", { name: "약속 초대" }).waitFor();
     await gp.getByText("브라우저 검증 약속", { exact: true }).waitFor();
-    await gp.getByRole("button", { name: "초대 수락" }).click();
+    await gp.getByRole("button", { name: "그룹 가입 및 약속 참여" }).click();
     await gp
       .getByRole("heading", { name: "브라우저 검증 약속", exact: true })
       .waitFor();
     await gp.locator(".history a").click();
+    await gp.locator(".group-workspace").waitFor();
     await gp
-      .getByText(
-        "초대받은 약속만 볼 수 있습니다. 그룹 공통 자료는 공유되지 않습니다.",
-        { exact: true },
-      )
+      .getByRole("heading", { name: "공통 바로가기", exact: true })
       .waitFor();
     assert.equal(
-      await gp.getByText("<script>test</script>", { exact: true }).count(),
+      await gp.locator("script").filter({ hasText: "test</script>" }).count(),
       0,
     );
     await guest.close();
     console.log(
-      "PASS group sidebar, borderless cards, shortcut scope, schedule overview/edit, invitation preview and guest isolation",
+      "PASS group sidebar, borderless cards, shortcut scope, schedule overview/edit, invitation preview and confirmed group membership",
     );
     await page.locator("[data-tab=availability]").first().click();
     await page.locator(".preset-options summary").click();

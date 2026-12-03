@@ -110,6 +110,7 @@ app.use("/api", (req, res, next) => {
   res.once("close", release);
   db.withConnection(lease.entry.db, next);
 });
+app.use("/api", require("./lib/api-feedback"));
 app.post("/api/demo/start", (req, res, next) => {
   const manager = app.locals.demoSessions;
   const existing =
