@@ -3592,3 +3592,25 @@ select[aria-invalid="true"] {
     padding-top: 24px;
   }
 }
+
+/* Google owns the button rendering; keep its neutral outline and brand mark. */
+.google-auth {
+  margin-top: 24px;
+}
+.google-auth-button {
+  width: 100%;
+  min-height: 40px;
+}
+.google-auth-status {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+.google-auth-status:empty {
+  display: none;
+}
+.auth-divider {
+  margin: 24px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}

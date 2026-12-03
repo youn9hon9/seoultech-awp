@@ -95,8 +95,19 @@ function authError(message) {
     "Password must be 8+ characters and at most 72 bytes":
       "비밀번호는 8자 이상, 72바이트 이내로 입력하세요.",
     "Authentication required": "로그인이 필요합니다.",
+    "Google login is not configured":
+      "Google 로그인이 아직 설정되지 않았습니다. 이메일로 로그인하세요.",
+    "Google credential is required": "Google 계정을 다시 선택하세요.",
+    "Invalid Google credential":
+      "Google 인증을 확인하지 못했습니다. 다시 로그인하세요.",
   };
-  return language === "ko" ? ko[message] || message : message;
+  const en = {
+    "이 이메일로 만든 계정이 있습니다. 기존 방식으로 로그인해 주세요.":
+      "An account with this email already exists. Use your original sign-in method.",
+    "이미 등록된 Google 계정입니다. 다시 시도해 주세요.":
+      "This Google account is already registered. Please try again.",
+  };
+  return language === "ko" ? ko[message] || message : en[message] || message;
 }
 async function api(path, method = "GET", body) {
   let r;
@@ -398,7 +409,37 @@ async function loadAuthInvitation(token, target) {
     if (target.isConnected && !state.user) target.textContent = error.message;
   }
 }
+function googleAuthSection(id) {
+  return `<div id="${id}" class="google-auth-button"></div><p id="${id}-status" class="meta google-auth-status" role="status" aria-live="polite"></p><button type="button" id="${id}-retry" class="link" hidden>${t("Google 로그인 다시 불러오기", "Reload Google sign-in")}</button>`;
+}
+function mountGoogleAuth(id, clientId, isCurrent, onCredential) {
+  return window.MoaGoogle.mount({
+    container: $(`#${id}`),
+    status: $(`#${id}-status`),
+    retry: $(`#${id}-retry`),
+    clientId,
+    language,
+    isCurrent,
+    onCredential,
+    messages: {
+      loading: t("Google 로그인을 불러오는 중…", "Loading Google sign-in…"),
+      verifying: t(
+        "Google 계정을 확인하는 중…",
+        "Verifying your Google account…",
+      ),
+      invalid: t(
+        "Google 계정을 다시 선택하세요.",
+        "Select your Google account again.",
+      ),
+      unavailable: t(
+        "Google 로그인을 불러오지 못했습니다. 다시 시도하거나 이메일로 로그인하세요.",
+        "Could not load Google sign-in. Retry or sign in with email.",
+      ),
+    },
+  });
+}
 function login(register = state.register) {
+  const googleClientId = window.APP_CONFIG?.googleOauthClientId;
   const inviteToken = location.hash.startsWith("#join/")
     ? location.hash.split("/")[1]
     : null;
@@ -408,13 +449,38 @@ function login(register = state.register) {
   applyLanguage();
   render(
     app,
-    `<main id="main" class="auth-shell"><header class="auth-top"><a class="brand" href="#home">MOA</a>${button(t("English", "한국어"), "language")}</header><div class="login"><h1>${register ? t("계정 만들기", "Create an account") : t("약속 시간과 장소 정하기", "Find a time. Choose a place.")}</h1>${inviteToken ? `<section class="auth-invitation" id="auth-invitation" aria-live="polite">${t("받은 초대를 확인하고 있습니다. 로그인 후 참여 범위를 확인하세요.", "Checking your invitation. Review access after signing in.")}</section>` : `<p class="muted">${t("약속 링크를 공유하고 가능한 시간을 모으세요.", "Share a meeting link and collect everyone’s availability.")}</p>`}<form>${register ? field(t("이름", "Name"), "name", "", "text", 'required maxlength="50" autocomplete="name"') : ""}${field(t("이메일", "Email"), "email", "", "email", 'required autocomplete="email"')}${field(t("비밀번호", "Password"), "password", "", "password", `required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"`)}${errorHtml}<button type="submit" class="primary">${register ? t("회원가입", "Sign up") : t("로그인", "Log in")}</button></form><div class="switch">${button(register ? t("이미 계정이 있나요? 로그인", "Already registered? Log in") : t("처음 오셨나요? 회원가입", "New here? Sign up"), "auth-switch", "", "link")}</div><div class="demo">${button(t("데모 둘러보기", "Explore the demo"), "demo-login")}<p class="meta tight">${t("가입 없이 나만의 예시 공간에서 체험하세요. 변경 내용은 체험 종료·만료 시 삭제됩니다.", "Try your own sample workspace without signing up. Changes are deleted when the demo ends or expires.")}</p></div></div></main>`,
+    `<main id="main" class="auth-shell"><header class="auth-top"><a class="brand" href="#home">MOA</a>${button(t("English", "한국어"), "language")}</header><div class="login"><h1>${register ? t("계정 만들기", "Create an account") : t("약속 시간과 장소 정하기", "Find a time. Choose a place.")}</h1>${inviteToken ? `<section class="auth-invitation" id="auth-invitation" aria-live="polite">${t("받은 초대를 확인하고 있습니다. 로그인 후 참여 범위를 확인하세요.", "Checking your invitation. Review access after signing in.")}</section>` : `<p class="muted">${t("약속 링크를 공유하고 가능한 시간을 모으세요.", "Share a meeting link and collect everyone’s availability.")}</p>`}${googleClientId ? `<section class="google-auth">${googleAuthSection("google-login")}</section><p class="auth-divider">${t("또는 이메일로 계속하기", "Or continue with email")}</p>` : ""}<form>${register ? field(t("이름", "Name"), "name", "", "text", 'required maxlength="50" autocomplete="name"') : ""}${field(t("이메일", "Email"), "email", "", "email", 'required autocomplete="email"')}${field(t("비밀번호", "Password"), "password", "", "password", `required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"`)}${errorHtml}<button type="submit" class="primary">${register ? t("회원가입", "Sign up") : t("로그인", "Log in")}</button></form><div class="switch">${button(register ? t("이미 계정이 있나요? 로그인", "Already registered? Log in") : t("처음 오셨나요? 회원가입", "New here? Sign up"), "auth-switch", "", "link")}</div><div class="demo">${button(t("데모 둘러보기", "Explore the demo"), "demo-login")}<p class="meta tight">${t("가입 없이 나만의 예시 공간에서 체험하세요. 변경 내용은 체험 종료·만료 시 삭제됩니다.", "Try your own sample workspace without signing up. Changes are deleted when the demo ends or expires.")}</p></div></div></main>`,
   );
   observeActionArea();
+  if (googleClientId) {
+    const authShell = $(".auth-shell");
+    mountGoogleAuth(
+      "google-login",
+      googleClientId,
+      () => !state.user,
+      async (credential) => {
+        authShell.inert = true;
+        try {
+          const result = await api("/login/google", "POST", { credential });
+          await refresh();
+          state.user = result.user;
+          await route();
+        } finally {
+          authShell.inert = false;
+        }
+      },
+    );
+  }
   if (inviteToken) loadAuthInvitation(inviteToken, $("#auth-invitation"));
   bindForm($("form"), async (v) => {
-    if (register) await api("/register", "POST", v);
-    await signIn(v.email, v.password);
+    const authShell = $(".auth-shell");
+    authShell.inert = true;
+    try {
+      if (register) await api("/register", "POST", v);
+      await signIn(v.email, v.password);
+    } finally {
+      authShell.inert = false;
+    }
   });
 }
 async function signIn(email, password) {
@@ -1543,6 +1609,7 @@ function clearOtherDemoDrafts(namespace) {
   } catch {}
 }
 function endLocalSession() {
+  window.MoaGoogle.clear();
   const prefix = draftPrefix();
   try {
     Object.keys(sessionStorage)
@@ -2015,6 +2082,8 @@ async function action(ev) {
       return;
     }
     if (a === "demo-login") {
+      const authShell = $(".auth-shell");
+      authShell.inert = true;
       b.disabled = true;
       try {
         state.user = (await api("/demo/start", "POST", {})).user;
@@ -2029,6 +2098,8 @@ async function action(ev) {
       } catch (err) {
         $(".error").textContent = err.message;
         b.disabled = false;
+      } finally {
+        authShell.inert = false;
       }
       return;
     }
@@ -2455,7 +2526,7 @@ async function accountView(kind, version) {
   } else if (owns) {
     body = `<p class="note spaced">${t("운영 중인 그룹과 약속의 방장을 넘기거나 자료를 삭제하세요. 회원 탈퇴로 다른 참여자의 자료가 자동 삭제되지는 않습니다.", "First transfer or delete the groups and meetings you host. Deleting your account does not automatically delete other participants’ resources.")}</p><ul class="owned-resources">${info.owned.groups.map((g) => `<li><a href="#group-members/${g.id}">${bindValue(g.name)} · ${t("그룹 방장 넘기기", "Transfer group hosting")}</a></li>`).join("")}${info.owned.meetings.map((m) => `<li><a href="#meeting/${m.id}/members">${bindValue(m.name)} · ${t("약속 방장 넘기기", "Transfer meeting hosting")}</a></li>`).join("")}</ul>`;
   } else {
-    body = `<form id="delete-account-form" class="form-panel panel stack spaced"><p class="retention-warning">${t("계정과 개인 시간표, 내가 제출한 응답·출발 지역이 삭제되고 참여 중인 그룹과 약속에서 나갑니다. 되돌릴 수 없습니다.", "Your account, personal timetables, submitted responses and departure areas will be deleted. You will leave your groups and meetings. This cannot be undone.")}</p>${field(t("가입 이메일 확인 *", "Confirm account email *"), "confirm_email", "", "email", 'required autocomplete="email"')}${info.provider === "google" ? `<div id="google-reauth"></div><p id="reauth-status" class="meta">${t("가입한 Google 계정으로 다시 확인하세요.", "Verify the Google account you signed up with.")}</p>` : field(t("현재 비밀번호 *", "Current password *"), "password", "", "password", 'required autocomplete="current-password"')}${errorHtml}<button type="submit" class="danger" ${info.provider === "google" ? "disabled" : ""}>${t("계정 영구 삭제", "Permanently delete account")}</button></form>`;
+    body = `<form id="delete-account-form" class="form-panel panel stack spaced"><p class="retention-warning">${t("계정과 개인 시간표, 내가 제출한 응답·출발 지역이 삭제되고 참여 중인 그룹과 약속에서 나갑니다. 되돌릴 수 없습니다.", "Your account, personal timetables, submitted responses and departure areas will be deleted. You will leave your groups and meetings. This cannot be undone.")}</p>${field(t("가입 이메일 확인 *", "Confirm account email *"), "confirm_email", "", "email", 'required autocomplete="email"')}${info.provider === "google" ? `${googleAuthSection("google-reauth")}<p class="meta">${t("가입한 Google 계정으로 다시 확인하세요.", "Verify the Google account you signed up with.")}</p>` : field(t("현재 비밀번호 *", "Current password *"), "password", "", "password", 'required autocomplete="current-password"')}${errorHtml}<button type="submit" class="danger" ${info.provider === "google" ? "disabled" : ""}>${t("계정 영구 삭제", "Permanently delete account")}</button></form>`;
   }
   shell(
     `<h1>${deletion ? t("회원 탈퇴", "Delete account") : t("비밀번호 변경", "Change password")}</h1><p class="meta tight">${bindValue(info.email)}</p>${body}`,
@@ -2491,7 +2562,7 @@ async function accountView(kind, version) {
       nav("#home");
     });
     if (info.provider === "google") {
-      const status = $("#reauth-status");
+      const status = $("#google-reauth-status");
       if (!info.google_client_id) {
         status.textContent = t(
           "Google 재인증이 연결되지 않았습니다. 연결 후 다시 시도하세요.",
@@ -2499,38 +2570,19 @@ async function accountView(kind, version) {
         );
         return;
       }
-      try {
-        if (!window.google?.accounts?.id)
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = "https://accounts.google.com/gsi/client";
-            script.onload = resolve;
-            script.onerror = reject;
-            document.head.append(script);
-          });
-        if (version !== state.routeVersion) return;
-        google.accounts.id.initialize({
-          client_id: info.google_client_id,
-          callback: (response) => {
-            if (version !== state.routeVersion) return;
-            credential = response.credential;
-            $("#delete-account-form button[type=submit]").disabled = false;
-            status.textContent = t(
-              "Google 계정을 확인했습니다. 이메일을 입력한 후 탈퇴할 수 있습니다.",
-              "Google account verified. Enter your email before deleting your account.",
-            );
-          },
-        });
-        google.accounts.id.renderButton($("#google-reauth"), {
-          theme: "outline",
-          size: "large",
-        });
-      } catch {
-        status.textContent = t(
-          "Google 확인 화면을 불러오지 못했습니다. 다시 시도하세요.",
-          "Could not load Google verification. Try again.",
-        );
-      }
+      await mountGoogleAuth(
+        "google-reauth",
+        info.google_client_id,
+        () => version === state.routeVersion,
+        async (token) => {
+          credential = token;
+          $("#delete-account-form button[type=submit]").disabled = false;
+          status.textContent = t(
+            "Google 계정을 선택했습니다. 이메일을 입력하면 서버에서 본인 확인 후 탈퇴합니다.",
+            "Google account selected. Enter your email; the server will verify your identity before deleting your account.",
+          );
+        },
+      );
     }
   }
 }
