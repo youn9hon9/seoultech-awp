@@ -1,0 +1,40 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {openingEvidence,evaluate,matchPlace,describe}=require('../lib/place-evidence');
+const now=Date.parse('2026-12-04T10:00:00+09:00');
+const meeting={date:'2026-12-05',start:600,end:720};
+const point=(day,hour)=>({day:6,hour,date:{year:2026,month:12,day}});
+const place={utcOffsetMinutes:540,currentOpeningHours:{periods:[{open:point(5,9),close:point(5,18)}]}};
+test('영업 근거: 전체 구간·휴식 시간·자정·특별 휴무·7일 밖 정기시간을 구분한다',()=>{
+ assert.equal(openingEvidence(place,meeting,now).status,'open');
+ assert.equal(openingEvidence(place,{...meeting,end:1140},now).status,'closed');
+ const breaks={...place,currentOpeningHours:{periods:[{open:point(5,9),close:point(5,11)},{open:point(5,12),close:point(5,18)}]}};
+ assert.equal(openingEvidence(breaks,meeting,now).status,'closed');
+ const overnight={...place,currentOpeningHours:{periods:[{open:point(4,22),close:point(5,3)}]}};
+ assert.equal(openingEvidence(overnight,{...meeting,start:60,end:120},now).status,'open');
+ assert.equal(openingEvidence({...place,currentOpeningHours:{periods:[]}},meeting,now).status,'closed');
+ const future={...place,regularOpeningHours:{periods:[{open:{day:6,hour:9},close:{day:6,hour:18}}]}};
+ assert.equal(openingEvidence(future,{...meeting,date:'2026-12-19'},now).status,'regular_open');
+ assert.equal(openingEvidence(future,{...meeting,date:'2026-12-20'},now).status,'regular_closed');
+ assert.equal(openingEvidence({...place,utcOffsetMinutes:undefined},meeting,now).status,'unknown');
+ assert.equal(openingEvidence({...place,currentOpeningHours:{periods:[{open:{day:6,hour:9},close:{day:6,hour:18}}]}},meeting,now).status,'unknown');
+ assert.equal(openingEvidence({...place,businessStatus:'CLOSED_PERMANENTLY'},meeting,now).status,'closed');
+});
+test('장소 동일성: 동명이점·다른 지점·먼 지역·중복 결과는 첫 검색 결과로 대체하지 않는다',()=>{
+ const area={latitude:37.56,longitude:126.94},a={...area,id:'a',name:'검증 카페',address:'서울 서대문구 연세로 12'};
+ const candidate={name:a.name,address:a.address};
+ assert.equal(matchPlace(candidate,[a],area).id,'a');
+ assert.equal(matchPlace(candidate,[{...a,address:''}],area),null);
+ assert.equal(matchPlace(candidate,[{...a,address:'서울 마포구 연세로 99'}],area),null);
+ assert.equal(matchPlace(candidate,[a,{...a,id:'b'}],area),null);
+ assert.equal(matchPlace(candidate,[{...a,latitude:35}],area),null);
+ assert.equal(matchPlace({name:a.name,address:''},[a],area).id,'a');
+});
+test('근거 부족·낮은 평점·부정 리뷰를 숨기거나 긍정 사실로 바꾸지 않는다',()=>{
+ const a=evaluate(place,meeting,'',now);assert.equal(a.rating,null);assert.equal(a.review_count,null);assert.deepEqual(a.reviews,[]);
+ assert.match(describe(a),/평점 정보 없음/);assert.match(describe(a,true),/unavailable/);
+ const b=evaluate({...place,rating:2,userRatingCount:12,reviews:[{text:{text:'시끄러워 대화하기 어려웠습니다.'},authorAttribution:{displayName:'리뷰 작성자'},rating:1}]},meeting,'대화',now);
+ assert.match(b.reviews[0].text,/어려웠/);assert.equal(b.rating,2);assert.equal(b.review_count,12);
+ assert.doesNotMatch(describe(b),/대화하기 좋|조용합니다|예약 가능/);
+ assert.ok(evaluate({...place,rating:4.5,userRatingCount:100},meeting,'',now).score>b.score);
+});

@@ -5,6 +5,7 @@ const providers = require("../lib/place-providers");
 const { fail, text, choice, int } = require("../lib/validation");
 const memory = require("../lib/helper-memory");
 const examples = require("../data/demo/place-examples.json");
+const seoulStations = require("../lib/seoul-station-lines");
 const TTL = 15 * 60 * 1000;
 const pending = new Set(),
   limits = new Map();
@@ -20,6 +21,12 @@ const cached = (id, revision) => memory.cached(db.current, id, revision);
 const save = (id, revision, payload) =>
   memory.save(db.current, id, revision, payload);
 const offline = (req) => !!req.demo && !providers.configured().maps;
+function areaKey(point) {
+  const station = seoulStations.stationName(point.name);
+  if (station) return `station:${station}`;
+  const name = String(point.name || "").normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+  return name === "seoulstation" ? "station:서울역" : `name:${name}`;
+}
 function scope(req) {
   return req.demo?.namespace || "account";
 }
@@ -148,6 +155,10 @@ module.exports = ({ meeting }) => {
       );
     return { m, helper };
   }
+  function requireAttending(id, uid) {
+    if (one("SELECT 1 FROM meeting_absences WHERE meeting_id=? AND user_id=?", id, uid))
+      fail(409, "불참 상태에서는 출발지를 입력할 수 없습니다. 참여 상태를 먼저 변경하세요.", "Restore attendance before entering a departure address.");
+  }
   function valid(req, initial, host = false) {
     const latest = context(req, host);
     if (
@@ -190,7 +201,13 @@ module.exports = ({ meeting }) => {
       if (publicResult) {
         delete publicResult.routes_by_point;
         const myPoint = my?.id;
-        publicResult.areas = result.areas.map((area) => ({
+        const selectedId = result.spaces?.area_id || result.preferred_area_id;
+        const distinct = new Map();
+        for (const area of result.areas) {
+          const key = areaKey(area);
+          if (!distinct.has(key) || area.id === selectedId) distinct.set(key, area);
+        }
+        publicResult.areas = [...distinct.values()].map((area) => ({
           ...area,
           my_route: myPoint
             ? result.routes_by_point?.[myPoint]?.[area.id] || null
@@ -200,6 +217,7 @@ module.exports = ({ meeting }) => {
       // Never expose another person's points, coordinates or per-person durations.
       res.json({
         enabled: !!helper,
+        absent: !!one("SELECT 1 FROM meeting_absences WHERE meeting_id=? AND user_id=?", m.id, req.session.userId),
         generation: helper?.generation,
         revision: helper?.revision,
         demo: !!req.demo,
@@ -212,7 +230,7 @@ module.exports = ({ meeting }) => {
           m.id,
         ).n,
         total: one(
-          "SELECT count(*) n FROM meeting_members WHERE meeting_id=?",
+          "SELECT count(*) n FROM meeting_members mm WHERE meeting_id=? AND NOT EXISTS(SELECT 1 FROM meeting_absences a WHERE a.meeting_id=mm.meeting_id AND a.user_id=mm.user_id)",
           m.id,
         ).n,
         my_origin: my
@@ -252,7 +270,7 @@ module.exports = ({ meeting }) => {
       if (req.demo && !helper) {
         const h = one("SELECT * FROM place_helpers WHERE meeting_id=?", m.id);
         rows(
-          "SELECT user_id FROM meeting_members WHERE meeting_id=? AND user_id<>?",
+          "SELECT user_id FROM meeting_members mm WHERE meeting_id=? AND user_id<>? AND NOT EXISTS(SELECT 1 FROM meeting_absences a WHERE a.meeting_id=mm.meeting_id AND a.user_id=mm.user_id)",
           m.id,
           req.session.userId,
         ).forEach((r, i) =>
@@ -282,6 +300,7 @@ module.exports = ({ meeting }) => {
     "/meetings/:id/place-helper/points",
     wrap(async (req, res) => {
       const c = context(req);
+      requireAttending(c.m.id, req.session.userId);
       checkVersion(req, c);
       limiter(req);
       const query = text(req.body.address, "출발 주소", 200);
@@ -317,6 +336,7 @@ module.exports = ({ meeting }) => {
     "/meetings/:id/place-helper/origin",
     wrap((req, res) => {
       const c = context(req);
+      requireAttending(c.m.id, req.session.userId);
       if (
         req.body.time_revision !== c.m.time_revision ||
         req.body.generation !== c.helper.generation
@@ -383,10 +403,10 @@ module.exports = ({ meeting }) => {
         return res.json({ ok: true });
       const origins = memory.all(db.current, c.m.id);
       const total = one(
-        "SELECT count(*) n FROM meeting_members WHERE meeting_id=?",
+        "SELECT count(*) n FROM meeting_members mm WHERE meeting_id=? AND NOT EXISTS(SELECT 1 FROM meeting_absences a WHERE a.meeting_id=mm.meeting_id AND a.user_id=mm.user_id)",
         c.m.id,
       ).n;
-      if (origins.length !== total)
+      if (!total || origins.length !== total)
         fail(
           400,
           "모든 참여자가 출발지를 입력한 뒤 추천할 수 있습니다.",
@@ -415,11 +435,15 @@ module.exports = ({ meeting }) => {
         };
         const hubs = offline(req)
           ? [examples.hub]
-          : await providers.searchPoints("환승역", center, 3);
+          : await providers.searchPoints("환승역", center, 9);
         // Meeting areas must be public hubs, never a participant's private address.
-        const candidates = [
-          ...new Map(hubs.map((p) => [p.id, p])).values(),
-        ].slice(0, 3);
+        const seen = new Set();
+        const candidates = hubs.filter((point) => {
+          const key = areaKey(point);
+          if (!/서울/.test(point.address) || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).slice(0, 3);
         const matrix = await mapLimit(
           candidates.flatMap((point) =>
             groups.map((origin) => ({ point, origin })),
@@ -458,6 +482,7 @@ module.exports = ({ meeting }) => {
             ];
             return {
               ...point,
+              lines: seoulStations.lines(point.name),
               average_minutes: Math.round(average),
               max_minutes: max,
               average_transfers: Math.round(transfers * 10) / 10,
@@ -490,7 +515,7 @@ module.exports = ({ meeting }) => {
           routes_by_point,
           submitted: origins.length,
           total: one(
-            "SELECT count(*) n FROM meeting_members WHERE meeting_id=?",
+            "SELECT count(*) n FROM meeting_members mm WHERE meeting_id=? AND NOT EXISTS(SELECT 1 FROM meeting_absences a WHERE a.meeting_id=mm.meeting_id AND a.user_id=mm.user_id)",
             c.m.id,
           ).n,
           arrival_time: arrivalTime,
@@ -498,6 +523,81 @@ module.exports = ({ meeting }) => {
           demo: !!req.demo,
         });
         res.json({ ok: true });
+      } finally {
+        pending.delete(key);
+      }
+    }),
+  );
+  router.post(
+    "/meetings/:id/place-helper/regions/custom",
+    wrap(async (req, res) => {
+      const c = context(req, true);
+      checkVersion(req, c);
+      limiter(req);
+      const query = text(req.body.query, "만날 지역", 60).trim();
+      if (query.length < 2)
+        fail(400, "서울의 역이나 지역명을 두 글자 이상 입력하세요.", "Enter at least two characters for a Seoul station or area.");
+      const result = cached(c.m.id, c.helper.revision);
+      if (!result?.areas?.length)
+        fail(409, "지역 후보를 먼저 확인하세요.", "Review meeting areas first.");
+      const origins = memory.all(db.current, c.m.id);
+      if (origins.length !== result.total)
+        fail(409, "모든 참여자의 출발지를 다시 확인하세요.", "Check that all participants have submitted a departure point.");
+      const key = `${scope(req)}:${c.m.id}`;
+      if (pending.has(key))
+        fail(409, "추천을 계산 중입니다. 잠시 기다리세요.", "A recommendation is already running.");
+      pending.add(key);
+      try {
+        const center = {
+          latitude: origins.reduce((sum, p) => sum + p.latitude, 0) / origins.length,
+          longitude: origins.reduce((sum, p) => sum + p.longitude, 0) / origins.length,
+        };
+        const known = seoulStations.stationName(query);
+        const points = offline(req)
+          ? known ? [{ id: `demo-seoul-${known}`, name: known.endsWith("역") ? known : `${known}역`, address: `서울특별시 ${known}역 주변`, latitude: center.latitude, longitude: center.longitude, url: "" }] : []
+          : await providers.searchPoints(`서울 ${query} 지하철역`, center, 5);
+        const point = points.find((p) => /서울/.test(p.address) && seoulStations.lines(p.name).length && (!known || seoulStations.stationName(p.name) === known));
+        if (!point)
+          fail(404, "서울의 지하철역을 찾지 못했습니다. 역명을 확인하세요.", "No Seoul station was found. Check the station name.");
+        const existing = result.areas.find((a) => areaKey(a) === areaKey(point));
+        if (existing)
+          return res.json({ ok: true, area_id: existing.id });
+        const groups = [...new Set(origins.map((p) => p.id))].map((id) => ({
+          point: origins.find((p) => p.id === id),
+          count: origins.filter((p) => p.id === id).length,
+        }));
+        const paths = await mapLimit(groups, async (origin, i) => ({
+          origin,
+          route: offline(req)
+            ? { minutes: 18 + i * 4, transfers: i % 2, lines: [] }
+            : await providers.transit(origin.point, point, result.arrival_time),
+        }));
+        if (paths.some((path) => !path.route))
+          fail(404, "이 지역으로 이동할 수 있는 경로를 모두 확인하지 못했습니다.", "Transit routes to this area were unavailable for some participants.");
+        const average = paths.reduce((sum, path) => sum + path.route.minutes * path.origin.count, 0) / origins.length;
+        const max = Math.max(...paths.map((path) => path.route.minutes));
+        const transfers = paths.reduce((sum, path) => sum + path.route.transfers * path.origin.count, 0) / origins.length;
+        const area = {
+          ...point,
+          lines: seoulStations.lines(point.name),
+          average_minutes: Math.round(average),
+          max_minutes: max,
+          average_transfers: Math.round(transfers * 10) / 10,
+          score: average + 0.2 * max + 5 * transfers,
+          manual: true,
+        };
+        valid(req, c, true);
+        save(c.m.id, c.helper.revision, {
+          ...result,
+          areas: [...result.areas.filter((a) => !a.manual).slice(0, 3), area],
+          routes_by_point: Object.fromEntries(groups.map((g) => [
+            g.point.id,
+            { ...result.routes_by_point?.[g.point.id], [point.id]: paths.find((path) => path.origin.point.id === g.point.id).route },
+          ])),
+          spaces: undefined,
+          preferred_area_id: point.id,
+        });
+        res.json({ ok: true, area_id: point.id });
       } finally {
         pending.delete(key);
       }
@@ -518,9 +618,10 @@ module.exports = ({ meeting }) => {
           "Area recommendations expired or changed. Generate them again.",
           { code: "stale_helper" },
         );
-      const kind = choice(req.body.kind, ["cafe", "meeting_room", "either"]);
-      const budget = int(Number(req.body.budget), 0, 1000000);
-      const needs = text(req.body.needs, "조건", 300, true);
+      // The compact helper sends only the selected area. Keep older clients valid.
+      const kind = choice(req.body.kind ?? "either", ["cafe", "meeting_room", "either"]);
+      const budget = int(Number(req.body.budget ?? 0), 0, 1000000);
+      const needs = text(req.body.needs ?? "", "조건", 300, true);
       if (
         result.spaces?.area_id === area.id &&
         result.spaces.kind === kind &&

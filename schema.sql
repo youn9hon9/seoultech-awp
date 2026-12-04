@@ -22,8 +22,10 @@ CREATE TABLE IF NOT EXISTS meetings (
  status TEXT NOT NULL DEFAULT 'collecting' CHECK(status IN ('collecting','origins','confirmed')),
  confirmed_date TEXT, confirmed_start INTEGER, confirmed_end INTEGER,
  time_revision INTEGER NOT NULL DEFAULT 0,
+ participants_locked INTEGER NOT NULL DEFAULT 0 CHECK(participants_locked IN (0,1)),
  place_name TEXT NOT NULL DEFAULT '', place_region TEXT NOT NULL DEFAULT '', place_description TEXT NOT NULL DEFAULT '',
  place_url TEXT NOT NULL DEFAULT '', place_is_example INTEGER NOT NULL DEFAULT 0 CHECK(place_is_example IN (0,1)),
+ place_is_area INTEGER NOT NULL DEFAULT 0 CHECK(place_is_area IN (0,1)),
  invite_generation INTEGER NOT NULL DEFAULT 0 CHECK(invite_generation BETWEEN 0 AND 6),
  created_at TEXT NOT NULL DEFAULT(datetime('now')),
  expires_at INTEGER NOT NULL DEFAULT 0,
@@ -167,4 +169,25 @@ CREATE TRIGGER IF NOT EXISTS helper_member_delete AFTER DELETE ON meeting_member
  DELETE FROM helper_results WHERE meeting_id=OLD.meeting_id;
 END;
 
-PRAGMA user_version=6;
+CREATE TRIGGER IF NOT EXISTS confirmed_participants_insert AFTER INSERT ON meetings WHEN NEW.status='confirmed' BEGIN
+ UPDATE meetings SET participants_locked=1 WHERE id=NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS confirmed_participants_update AFTER UPDATE OF status ON meetings WHEN NEW.status='confirmed' BEGIN
+ UPDATE meetings SET participants_locked=1 WHERE id=NEW.id;
+END;
+CREATE TABLE IF NOT EXISTS meeting_absences (
+ meeting_id INTEGER NOT NULL, user_id INTEGER NOT NULL,
+ created_at TEXT NOT NULL DEFAULT(datetime('now')),
+ PRIMARY KEY(meeting_id,user_id),
+ FOREIGN KEY(meeting_id,user_id) REFERENCES meeting_members(meeting_id,user_id) ON DELETE CASCADE
+);
+CREATE TRIGGER IF NOT EXISTS absence_insert AFTER INSERT ON meeting_absences BEGIN
+ DELETE FROM helper_origins WHERE meeting_id=NEW.meeting_id AND user_id=NEW.user_id;
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=NEW.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=NEW.meeting_id;
+END;
+CREATE TRIGGER IF NOT EXISTS absence_delete AFTER DELETE ON meeting_absences BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=OLD.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=OLD.meeting_id;
+END;
+PRAGMA user_version=8;

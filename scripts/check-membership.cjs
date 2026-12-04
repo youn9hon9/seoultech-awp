@@ -123,6 +123,10 @@ let browser;
     path: "/tmp/moa-membership-preview-en.png",
     fullPage: true,
   });
+  assert.equal(await gp.locator('[name=confirm_group_join]').isChecked(),false);
+  await gp.getByRole("button", {name:"Join group and meeting",exact:true}).click();
+  assert.equal((await api(g,"/workspace")).projects.length,0);
+  await gp.locator('[name=confirm_group_join]').check();
   await gp
     .getByRole("button", { name: "Join group and meeting", exact: true })
     .click();
@@ -144,6 +148,7 @@ let browser;
   await gp.getByRole("heading", { name: "첫 그룹을 만들어 보세요" }).waitFor();
   assert.equal((await api(g, "/workspace")).meetings.length, 0);
   await gp.goto(joinUrl);
+  await gp.locator('[name=confirm_group_join]').check();
   await gp
     .getByRole("button", { name: "그룹 가입 및 약속 참여", exact: true })
     .click();
@@ -170,6 +175,7 @@ let browser;
     .waitFor({ state: "detached" });
   await gp.goto(base + "/#groups");
   await gp.goto(joinUrl);
+  await gp.locator('[name=confirm_group_join]').check();
   await gp
     .getByRole("button", { name: "그룹 가입 및 약속 참여", exact: true })
     .click();
@@ -184,6 +190,7 @@ let browser;
     .getByRole("button", { name: "그룹 가입 및 약속 참여", exact: true })
     .waitFor();
   assert.equal((await api(g, "/workspace")).projects.length, 0);
+  await gp.locator('[name=confirm_group_join]').check();
   await gp
     .getByRole("button", { name: "그룹 가입 및 약속 참여", exact: true })
     .click();
@@ -198,9 +205,29 @@ let browser;
   await gp.locator(".group-directory").waitFor();
   assert.equal((await api(g, "/workspace")).projects.length, 1);
   assert.equal((await api(g, "/workspace")).meetings.length, 0);
+  // The same member can decline a confirmed meeting without leaving the group.
+  await api(g, `/meetings/${meeting.id}/join`, "POST", {});
+  await api(h, `/meetings/${meeting.id}/confirm-time`, "POST", {date:"2026-12-07",start_min:540,end_min:600});
+  await api(h, `/meetings/${meeting.id}/confirm-place`, "POST", {time_revision:1,name:"QA 확인 장소"});
+  await gp.goto(base+`/#meeting/${meeting.id}/overview`);
+  await gp.getByRole("button",{name:"약속 불참",exact:true}).click();
+  await gp.locator("dialog button[type=submit]").click();
+  await gp.getByRole("button",{name:"불참 취소",exact:true}).waitFor();
+  const declined=await api(g,`/meetings/${meeting.id}`);
+  assert.equal(declined.members.find(u=>u.id===uid).absent,1);
+  assert.equal(declined.place_name,"QA 확인 장소");assert.equal(declined.confirmed_start,540);
+  assert.equal((await api(g,"/workspace")).projects.length,1);
+  assert.ok(await gp.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await gp.screenshot({path:"/tmp/awp-attendance-mobile.png",fullPage:true});
+  await hp.goto(base+`/#meeting/${meeting.id}/members`);
+  await hp.getByText("참여자 · 불참",{exact:true}).waitFor();
+  await hp.screenshot({path:"/tmp/awp-attendance-desktop.png",fullPage:true});
+  await gp.getByRole("button",{name:"불참 취소",exact:true}).click();
+  await gp.locator("dialog button[type=submit]").click();
+  await gp.getByRole("button",{name:"약속 불참",exact:true}).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS external invite explicit consent/cancel, KO/EN mobile preview, group leave/removal/restore, blocked links, stale preview reconfirmation, meeting-only leave retains group, no JS errors",
+    "PASS external invite explicit consent/cancel, KO/EN mobile preview, group leave/removal/restore, blocked links, stale preview reconfirmation, meeting-only leave retains group, confirmed attendance decline/restore preserves time/place on mobile/desktop, no JS errors",
   );
 })()
   .catch((e) => {

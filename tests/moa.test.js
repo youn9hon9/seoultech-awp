@@ -1058,7 +1058,7 @@ test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹
   const a = await setup(),
     b = await account(),
     other = await setup();
-  const invite = await join(a, b);
+  let invite = await join(a, b);
   await join(other, b);
   const second = (
     await a.c.req(
@@ -1086,8 +1086,7 @@ test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹
     name: "회의실",
     region: "교내",
   });
-  await b.c.req(`/projects/${a.p}/leave`, "POST", {}, 409);
-  await b.c.req(`/projects/${a.p}/leave`, "POST", { reset_time: true });
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {});
   for (const id of [a.m, second]) {
     await b.c.req(`/meetings/${id}`, "GET", undefined, 404);
     for (const table of [
@@ -1105,8 +1104,12 @@ test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹
         0,
       );
   }
-  assert.equal((await a.c.req(`/meetings/${second}`)).place_name, "");
+  assert.equal((await a.c.req(`/meetings/${second}`)).place_name, "회의실");
   await b.c.req(`/meetings/${other.m}`);
+  await b.c.req("/invites/join", "POST", { token: invite.token, confirm_group_join: true }, 409);
+  const next = await a.c.req(`/projects/${a.p}/meetings`, "POST", input, 201);
+  a.m = next.id;
+  invite = await a.c.req("/invites", "POST", {scope:"meeting",id:a.m},201);
   await b.c.req("/invites/join", "POST", { token: invite.token }, 409);
   await b.c.req("/invites/join", "POST", {
     token: invite.token,
@@ -1163,8 +1166,11 @@ test("초대 실패는 그룹 가입도 rollback, 약속 강퇴는 그룹 유지
     409,
   );
   await c.c.req(`/projects/${a.p}`, "GET", undefined, 404);
-  // A forced failure after group INSERT must roll back the whole acceptance.
-  await a.c.req(`/meetings/${a.m}/reopen`, "POST", { reset_decisions: true });
+  // Confirmed meetings cannot reopen to bypass the participant freeze.
+  await a.c.req(`/meetings/${a.m}/reopen`, "POST", { reset_decisions: true }, 409);
+  // Check atomic acceptance on a new meeting instead.
+  const fresh = await a.c.req(`/projects/${a.p}/meetings`, "POST", input, 201);
+  const freshInvite = await a.c.req("/invites", "POST", {scope:"meeting",id:fresh.id},201);
   db.exec(
     `CREATE TRIGGER fail_join BEFORE INSERT ON meeting_members WHEN NEW.user_id=${c.id} BEGIN SELECT RAISE(ABORT,'test rollback'); END`,
   );
@@ -1172,7 +1178,7 @@ test("초대 실패는 그룹 가입도 rollback, 약속 강퇴는 그룹 유지
     await c.c.req(
       "/invites/join",
       "POST",
-      { token: i.token, confirm_group_join: true },
+      { token: freshInvite.token, confirm_group_join: true },
       409,
     );
   } finally {
@@ -1283,4 +1289,42 @@ test("로그인: 같은 계정·IP의 연속 실패는 429와 재시도 시간�
   const blocked = await request();
   assert.equal(blocked.status, 429);
   assert.ok(Number(blocked.headers.get("Retry-After")) > 0);
+});
+
+test("발표 12: 불참은 가입·확정값 유지, 본인만 변경·복귀, 확정 후 새 인원은 새 약속", async () => {
+  const a=await setup(), b=await account(), outsider=await account();
+  const invite=await join(a,b);
+  await a.c.req(`/meetings/${a.m}/confirm-time`,"POST",time);
+  await a.c.req(`/meetings/${a.m}/confirm-place`,"POST",{time_revision:1,name:"도서관",region:"공유 장소"});
+  const before=await a.c.req(`/meetings/${a.m}`);
+  const preview=await outsider.c.req(`/invites/${invite.token}`);assert.equal(preview.closed,true);
+  await outsider.c.req('/invites/join','POST',{token:invite.token,confirm_group_join:true},409);
+  await outsider.c.req(`/projects/${a.p}`,'GET',undefined,404);
+  await outsider.c.req(`/meetings/${a.m}/attendance`,'PUT',{attending:false,time_revision:1},404);
+  await b.c.req(`/meetings/${a.m}/attendance`,'PUT',{attending:'false',time_revision:1},400);
+  await b.c.req(`/meetings/${a.m}/attendance`,'PUT',{attending:false,time_revision:0},409);
+  await b.c.req(`/meetings/${a.m}/attendance`,'PUT',{attending:false,time_revision:1,user_id:a.id});
+  let after=await a.c.req(`/meetings/${a.m}`);
+  assert.equal(after.members.find(u=>u.id===b.id).absent,1);
+  assert.equal(after.members.find(u=>u.id===a.id).absent,0);
+  for(const key of ['status','confirmed_date','confirmed_start','confirmed_end','place_name','place_region','time_revision','expires_at']) assert.equal(after[key],before[key],key);
+  await b.c.req(`/projects/${a.p}`);
+  await b.c.req(`/meetings/${a.m}/attendance`,'PUT',{attending:true,time_revision:1});
+  assert.equal((await a.c.req(`/meetings/${a.m}`)).members.find(u=>u.id===b.id).absent,0);
+  await a.c.req(`/meetings/${a.m}/reopen`,'POST',{reset_decisions:true},409);
+  await b.c.req(`/projects/${a.p}/leave`,'POST',{});
+  after=await a.c.req(`/meetings/${a.m}`);assert.equal(after.status,'confirmed');assert.equal(after.place_name,before.place_name);
+  assert.equal(after.members.some(u=>u.id===b.id),false);
+  await b.c.req(`/meetings/${a.m}`,'GET',undefined,404);
+  // Editing a previously final meeting must not unlock membership.
+  await a.c.req(`/meetings/${a.m}/confirm-time`,'POST',{...time,end_min:time.end_min+30,time_revision:1,reset_decisions:true});
+  after=await a.c.req(`/meetings/${a.m}`);
+  assert.equal(after.status,'origins');assert.equal(after.participants_locked,1);
+  assert.equal((await outsider.c.req(`/invites/${invite.token}/summary`)).closed,true);
+  await a.c.req(`/meetings/${a.m}/reopen`,'POST',{reset_decisions:true},409);
+  await outsider.c.req('/invites/join','POST',{token:invite.token,confirm_group_join:true},409);
+  const next=await a.c.req(`/projects/${a.p}/meetings`,'POST',{...input,name:'다음 약속'},201);
+  const nextInvite=await a.c.req('/invites','POST',{scope:'meeting',id:next.id},201);
+  await outsider.c.req('/invites/join','POST',{token:nextInvite.token,confirm_group_join:true});
+  assert.deepEqual(db.pragma('foreign_key_check'),[]);
 });

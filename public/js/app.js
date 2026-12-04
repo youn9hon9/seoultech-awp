@@ -187,9 +187,15 @@ function select(label, name, options, value) {
 const button = (label, action, extra = "", css = "") =>
   `<button type="button" class="${css}" data-action="${action}" ${extra}>${bindValue(label)}</button>`;
 const errorHtml = '<p class="error" role="alert"></p>';
-function bindForm(form, fn) {
+function bindForm(form, fn, pendingLabel = "") {
   const error = $(".error", form);
   error.id ||= `form-error-${++bindForm.serial}`;
+  const progress = pendingLabel ? document.createElement("p") : null;
+  if (progress) {
+    progress.className = "sr-only";
+    progress.setAttribute("role", "status");
+    app.append(progress);
+  }
   form.addEventListener("input", (ev) => {
     ev.target.removeAttribute("aria-invalid");
     if (ev.target.getAttribute("aria-describedby") === error.id)
@@ -199,7 +205,13 @@ function bindForm(form, fn) {
     ev.preventDefault();
     const b = $("button[type=submit]", form);
     if (b?.disabled) return;
+    const originalLabel = b?.textContent;
     if (b) b.disabled = true;
+    if (pendingLabel) {
+      if (b) b.textContent = pendingLabel;
+      form.setAttribute("aria-busy", "true");
+      progress.textContent = pendingLabel;
+    }
     $(".error", form).textContent = "";
     try {
       await fn(Object.fromEntries(new FormData(form)), form);
@@ -222,7 +234,14 @@ function bindForm(form, fn) {
         control.focus();
       }
     } finally {
-      if (b) b.disabled = false;
+      if (b) {
+        b.disabled = false;
+        if (pendingLabel) b.textContent = originalLabel;
+      }
+      if (pendingLabel) {
+        form.removeAttribute("aria-busy");
+        progress.textContent = "";
+      }
     }
   };
 }
@@ -261,8 +280,13 @@ async function refresh() {
   state.workspace = await api("/workspace");
   clearOtherDemoDrafts(state.workspace.demo?.namespace);
 }
-function nav(hash) {
+function nav(hash, replace = false) {
   state.mobileOpen = false;
+  if (replace) {
+    history.replaceState(history.state, "", hash);
+    route(true);
+    return;
+  }
   if (location.hash === hash) route();
   else location.hash = hash;
 }
@@ -481,7 +505,7 @@ function login(register = state.register) {
     } finally {
       authShell.inert = false;
     }
-  });
+  }, register ? t("가입 중…", "Signing up…") : t("로그인 중…", "Signing in…"));
 }
 async function signIn(email, password) {
   state.user = (await api("/login", "POST", { email, password })).user;
@@ -584,7 +608,7 @@ async function newMeetingView(pid, version) {
       {...meetingData(v), member_ids: [...form.querySelectorAll("[name=member_ids]:checked")].map((el) => Number(el.value))},
     );
     await refresh();
-    nav(`#meeting/${r.id}`);
+    nav(`#meeting/${r.id}`, true);
   });
 }
 let currentLinks = [];
@@ -785,10 +809,16 @@ function membersDialog(scope) {
     route();
   } else nav(`#group-members/${state.project.id}`);
 }
+function attendanceMarkup(m) {
+  if (m.status === "collecting") return "";
+  const absent = !!m.members.find((u) => u.id === state.user.id)?.absent;
+  const count = m.members.filter((u) => !u.absent).length;
+  return `<section class="panel spaced attendance-summary"><h3>${t("참여 현황", "Attendance")}</h3><p class="spaced">${bindValue(t(`참여 ${count}명 · 불참 ${m.members.length - count}명`, `${count} attending · ${m.members.length - count} not attending`))}</p><p class="meta">${absent ? t("불참으로 표시했습니다. 그룹 가입과 확정 시간·장소는 유지됩니다.", "You are marked as not attending. Group membership and confirmed details remain.") : t("불참을 선택해도 그룹에서 탈퇴하지 않으며 정해진 시간·장소는 유지됩니다.", "Declining does not leave the group or change the set time and place.")}</p><div class="row spaced">${button(absent ? t("불참 취소", "Restore attendance") : t("약속 불참", "Decline meeting"), "attendance", `data-attending="${absent}"`)}</div></section>`;
+}
 function membersMarkup(r, scope) {
   const owner = scope === "project" ? r.owner_id : r.host_id,
     own = owner === state.user.id;
-  return `<header class="task-heading"><h1>${t("참여자", "Participants")}</h1><p class="meta tight">${bindValue(r.name)} · ${r.members.length}${t("명", " people")}</p></header><div class="list members-list">${r.members.map((u) => `<div class="list-row"><div class="member-identity">${memberAvatar(u)}<span class="member-name"><strong>${bindValue(u.name)}</strong><small>${u.id === owner ? t("방장", "Host") : t("참여자", "Participant")}</small></span></div>${own && u.id !== owner ? button(t("내보내기", "Remove"), "remove-member", `data-scope="${scope}" data-id="${r.id}" data-user="${u.id}"`, "ghost danger") : ""}</div>`).join("")}</div>${r.excluded?.length ? `<h3 class="spaced">${t("내보낸 참여자", "Removed participants")}</h3>${r.excluded.map((u) => `<div class="list-row">${bindValue(u.name)}${button(t("재참여 허용", "Allow rejoin"), "restore-member", `data-scope="${scope}" data-id="${r.id}" data-user="${u.id}"`)}</div>`).join("")}` : ""}<div class="row member-actions">${own && r.members.length > 1 ? button(t("방장 넘기기", "Transfer hosting"), "transfer-host", `data-scope="${scope}" data-id="${r.id}"`) : ""}${!own ? button(t("탈퇴", "Leave"), "leave", `data-scope="${scope}" data-id="${r.id}"`, "ghost danger") : ""}${scope === "meeting" ? button(t("약속으로", "Back to meeting"), "tab", 'data-tab="overview"') : `<a class="button-link secondary" href="#group/${r.id}">${t("그룹으로", "Back to group")}</a>`}</div><p class="meta spaced">${t("방장은 다른 참여자에게 권한을 넘긴 후 탈퇴할 수 있습니다.", "Hosts can leave after transferring their role to another participant.")}</p>`;
+  return `<header class="task-heading"><h1>${t("참여자", "Participants")}</h1><p class="meta tight">${bindValue(r.name)} · ${r.members.length}${t("명", " people")}</p></header><div class="list members-list">${r.members.map((u) => `<div class="list-row"><div class="member-identity">${memberAvatar(u)}<span class="member-name"><strong>${bindValue(u.name)}</strong><small>${u.id === owner ? t("방장", "Host") : t("참여자", "Participant")}${scope === "meeting" ? ` · ${u.absent ? t("불참", "Not attending") : t("참여", "Attending")}` : ""}</small></span></div>${own && u.id !== owner ? button(t("내보내기", "Remove"), "remove-member", `data-scope="${scope}" data-id="${r.id}" data-user="${u.id}"`, "ghost danger") : ""}</div>`).join("")}</div>${r.excluded?.length ? `<h3 class="spaced">${t("내보낸 참여자", "Removed participants")}</h3>${r.excluded.map((u) => `<div class="list-row">${bindValue(u.name)}${button(t("재참여 허용", "Allow rejoin"), "restore-member", `data-scope="${scope}" data-id="${r.id}" data-user="${u.id}"`)}</div>`).join("")}` : ""}${scope === "meeting" ? attendanceMarkup(r) : ""}<div class="row member-actions">${own && r.members.length > 1 ? button(t("방장 넘기기", "Transfer hosting"), "transfer-host", `data-scope="${scope}" data-id="${r.id}"`) : ""}${!own && (scope === "project" || r.status === "collecting") ? button(t("탈퇴", "Leave"), "leave", `data-scope="${scope}" data-id="${r.id}"`, "ghost danger") : ""}${scope === "meeting" ? button(t("약속으로", "Back to meeting"), "tab", 'data-tab="overview"') : `<a class="button-link secondary" href="#group/${r.id}">${t("그룹으로", "Back to group")}</a>`}</div><p class="meta spaced">${t("방장은 다른 참여자에게 권한을 넘긴 후 탈퇴할 수 있습니다.", "Hosts can leave after transferring their role to another participant.")}</p>`;
 }
 async function groupSubView(id, kind, v) {
   const p = await api(`/projects/${id}`);
@@ -1078,6 +1108,8 @@ const eventLabel = (code) =>
       "새 참여자가 약속에 참여했습니다.",
       "A participant joined the meeting.",
     ),
+    attendance_declined: t("약속 불참 표시", "Attendance declined"),
+    attendance_restored: t("약속 불참 취소", "Attendance restored"),
     member_left: t(
       "참여자가 약속에서 탈퇴했습니다.",
       "A participant left the meeting.",
@@ -1195,9 +1227,9 @@ function overview(m) {
       ? t("장소 입력하기", "Set the place")
       : t("장소 결정 현황", "Place status");
     destination = "place";
-    if (m.place_helper_active && !m.helper_origin_submitted) {
-      headline = t("출발 지역을 알려주세요", "Choose your departure area");
-      description = t("집 주소 없이 대표 역·터미널을 선택하면 만남 지역 추천에 반영합니다.", "Choose a representative station or terminal to help find a meeting area. No home address is needed.");
+    if (m.place_helper_active && !m.helper_origin_submitted && !m.members.find((u) => u.id === state.user.id)?.absent) {
+      headline = t("출발 주소를 입력하세요", "Enter your departure address");
+      description = t("주소는 조율하는 동안만 사용하며 다른 참여자에게 공개하지 않습니다.", "Your address is temporary and stays private from other participants.");
       action = t("내 출발 지역 입력", "Enter my departure area");
     }
   } else if (!answered) {
@@ -1265,7 +1297,7 @@ function overview(m) {
       : u.responded
         ? t("응답 완료", "Responded")
         : t("미응답", "Awaiting response");
-  return `<article class="work-surface meeting-overview"><header class="overview-heading"><p class="overview-status">${statusLabel(m.status)}</p>${meetingTitle(m, true)}</header>${meetingHeader(m)}${confirmedTimeMarkup(m)}<section class="overview-next" aria-labelledby="overview-next-title"><div><h2 id="overview-next-title">${headline}</h2><p>${description}</p></div><div class="row">${button(action, "tab", `data-tab="${destination}"`, "primary next-action")}${secondary}</div></section><div class="overview-columns${collecting ? " overview-columns-single" : ""}"><div class="overview-main"><section class="overview-details" aria-labelledby="overview-details-title"><h2 id="overview-details-title">${t("약속 정보", "Meeting details")}</h2><dl>${!m.confirmed_date ? `<div><dt>${t("시간", "When")}</dt><dd>${times}</dd></div>` : ""}<div><dt>${t("장소", "Where")}</dt><dd class="${m.place_name ? "is-set" : ""}">${place}${m.place_region ? `<small class="overview-place-address">${bindValue(m.place_region)}</small>` : ""}${m.place_is_example ? `<small class="overview-place-address">${t("데모 예시 장소", "Fictional demo venue")}</small>` : ""}${m.place_url ? `<a class="subtle-link" href="${bindValue(m.place_url)}" target="_blank" rel="noopener noreferrer">${t("장소 링크 열기", "Open place link")}</a>` : ""}</dd></div>${collecting ? `<div><dt>${t("시간 조율 범위", "Availability window")}</dt><dd>${dateLabel(m.start_date)}${m.start_date !== m.end_date ? ` – ${dateLabel(m.end_date)}` : ""}<br>${hm(m.day_start)}–${hm(m.day_end)} KST</dd></div>` : ""}${m.place_description ? `<div><dt>${t("안내", "Notes")}</dt><dd>${bindValue(m.place_description)}</dd></div>` : ""}</dl><div class="overview-participant-summary"><span>${t("참여자", "Participants")} ${m.members.length}${t("명", "")}</span>${collecting ? `<span>${t("미응답", "Awaiting response")} ${m.members.length - responded}${t("명", "")}</span>` : ""}${button(t("참여자 보기", "View participants"), "members", 'data-scope="meeting"', "ghost small")}</div></section></div>${collecting ? "" : `<aside class="overview-resources" aria-label="${t("자료 바로가기", "Resources")}">${linksMarkup(m.shortcuts, "meeting", m.id, own, t("약속 바로가기", "Meeting shortcuts"))}${m.project_access ? linksMarkup(m.project_shortcuts, "project", m.project_id, m.project_owner_id === state.user.id, t("공통 바로가기", "Shared shortcuts")) : ""}</aside>`}</div><footer class="overview-footer">${m.events.some((x) => !["created", "legacy"].includes(x.code)) ? `<details><summary>${t("진행 기록", "Activity history")}</summary>${m.events.filter((x) => !["created", "legacy"].includes(x.code)).map((x) => `<div class="event"><small>${timestamp(Date.parse(x.created_at.replace(" ", "T") + "Z"))} KST</small>${eventLabel(x.code)}</div>`).join("")}</details>` : ""}<p class="meta">${t("삭제 예정", "Scheduled deletion")}: ${timestamp(m.expires_at)} KST</p></footer></article>`;
+  return `<article class="work-surface meeting-overview"><header class="overview-heading"><p class="overview-status">${statusLabel(m.status)}</p>${meetingTitle(m, true)}</header>${meetingHeader(m)}${confirmedTimeMarkup(m)}<section class="overview-next" aria-labelledby="overview-next-title"><div><h2 id="overview-next-title">${headline}</h2><p>${description}</p></div><div class="row">${button(action, "tab", `data-tab="${destination}"`, "primary next-action")}${secondary}</div></section><div class="overview-columns${collecting ? " overview-columns-single" : ""}"><div class="overview-main"><section class="overview-details" aria-labelledby="overview-details-title"><h2 id="overview-details-title">${t("약속 정보", "Meeting details")}</h2><dl>${!m.confirmed_date ? `<div><dt>${t("시간", "When")}</dt><dd>${times}</dd></div>` : ""}<div><dt>${m.place_is_area?t("만날 지역", "Meeting area"):t("장소", "Where")}</dt><dd class="${m.place_name ? "is-set" : ""}">${place}${m.place_region && !m.place_is_area ? `<small class="overview-place-address">${bindValue(m.place_region)}</small>` : ""}${m.place_is_area ? `<small class="overview-place-address">${t("세부 장소는 정하지 않았습니다.", "No specific venue is set.")}</small>` : ""}${m.place_is_example ? `<small class="overview-place-address">${t("데모 예시 장소", "Fictional demo venue")}</small>` : ""}${m.place_url ? `<a class="subtle-link" href="${bindValue(m.place_url)}" target="_blank" rel="noopener noreferrer">${t("장소 링크 열기", "Open place link")}</a>` : ""}</dd></div>${collecting ? `<div><dt>${t("시간 조율 범위", "Availability window")}</dt><dd>${dateLabel(m.start_date)}${m.start_date !== m.end_date ? ` – ${dateLabel(m.end_date)}` : ""}<br>${hm(m.day_start)}–${hm(m.day_end)} KST</dd></div>` : ""}${m.place_description ? `<div><dt>${t("안내", "Notes")}</dt><dd>${bindValue(m.place_description)}</dd></div>` : ""}</dl><div class="overview-participant-summary"><span>${t("참여자", "Participants")} ${m.members.length}${t("명", "")}</span>${collecting ? `<span>${t("미응답", "Awaiting response")} ${m.members.length - responded}${t("명", "")}</span>` : ""}${button(t("참여자 보기", "View participants"), "members", 'data-scope="meeting"', "ghost small")}</div></section></div>${collecting ? "" : `<aside class="overview-resources" aria-label="${t("자료 바로가기", "Resources")}">${linksMarkup(m.shortcuts, "meeting", m.id, own, t("약속 바로가기", "Meeting shortcuts"))}${m.project_access ? linksMarkup(m.project_shortcuts, "project", m.project_id, m.project_owner_id === state.user.id, t("공통 바로가기", "Shared shortcuts")) : ""}</aside>`}</div>${attendanceMarkup(m)}<footer class="overview-footer">${m.events.some((x) => !["created", "legacy"].includes(x.code)) ? `<details><summary>${t("진행 기록", "Activity history")}</summary>${m.events.filter((x) => !["created", "legacy"].includes(x.code)).map((x) => `<div class="event"><small>${timestamp(Date.parse(x.created_at.replace(" ", "T") + "Z"))} KST</small>${eventLabel(x.code)}</div>`).join("")}</details>` : ""}<p class="meta">${t("삭제 예정", "Scheduled deletion")}: ${timestamp(m.expires_at)} KST</p></footer></article>`;
 }
 
 let selectedSlots = new Set(),
@@ -1274,6 +1306,15 @@ let selectedSlots = new Set(),
   dragValue = null,
   dragChanged = false;
 const slotKey = (date, minute) => `${date}|${minute}`;
+function slotStateLabel(key) {
+  return selectedSlots.has(key)
+    ? t("가능한 시간으로 선택됨", "Selected as available")
+    : busySlots.has(key)
+      ? t("일정 있음", "Busy in timetable")
+      : t("미선택", "Not selected");
+}
+const slotAccessibleLabel = (date, time, key) =>
+  `${dateLabel(date)} ${time} ${slotStateLabel(key)}`;
 function slotDetail(m, date, minute, availableIds) {
   const available = new Set(availableIds || []);
   const names = (members) =>
@@ -1301,7 +1342,7 @@ function gridMarkup(m, result = false) {
     { length: (m.day_end - m.day_start) / 30 },
     (_, i) => {
       const minute = m.day_start + i * 30;
-      return `<span class="time-label">${hm(minute)}</span>${ds.map((d) => (result ? `<button type="button" class="slot result heat-cell ${d === mobileDate ? "shown" : ""}" data-day="${d}" data-result="${slotKey(d, minute)}" data-detail="${bindValue(slotDetail(m, d, minute, slotMembers.get(slotKey(d, minute))))}" aria-label="${bindValue(slotDetail(m, d, minute, slotMembers.get(slotKey(d, minute))))}" style="--heat:${m.members.length ? (counts.get(slotKey(d, minute)) || 0) / m.members.length : 0}"><strong class="slot-range">${hm(minute)}–${hm(minute + 30)}</strong></button>` : `<button type="button" class="slot ${d === mobileDate ? "shown" : ""}" data-slot="${slotKey(d, minute)}" data-time="${hm(minute)}–${hm(minute + 30)}" data-day="${d}" aria-label="${bindValue(`${dateLabel(d)} ${hm(minute)}–${hm(minute + 30)} ${t("가능", "available")}`)}" aria-pressed="${selectedSlots.has(slotKey(d, minute))}"></button>`)).join("")}`;
+      return `<span class="time-label">${hm(minute)}</span>${ds.map((d) => (result ? `<button type="button" class="slot result heat-cell ${d === mobileDate ? "shown" : ""}" data-day="${d}" data-result="${slotKey(d, minute)}" data-detail="${bindValue(slotDetail(m, d, minute, slotMembers.get(slotKey(d, minute))))}" aria-label="${bindValue(slotDetail(m, d, minute, slotMembers.get(slotKey(d, minute))))}" style="--heat:${m.members.length ? (counts.get(slotKey(d, minute)) || 0) / m.members.length : 0}"><strong class="slot-range">${hm(minute)}–${hm(minute + 30)}</strong></button>` : `<button type="button" class="slot ${d === mobileDate ? "shown" : ""}" data-slot="${slotKey(d, minute)}" data-time="${hm(minute)}–${hm(minute + 30)}" data-day="${d}" aria-label="${bindValue(slotAccessibleLabel(d, `${hm(minute)}–${hm(minute + 30)}`, slotKey(d, minute)))}" aria-pressed="${selectedSlots.has(slotKey(d, minute))}"></button>`)).join("")}`;
     },
   ).join("")}</div></div>`;
 }
@@ -1385,7 +1426,7 @@ function placeHelperMarkup(m) {
 }
 function placeEditorMarkup(m, editing=false) {
   const item={...m,...readPlaceDraft(m)};
-  return `<section class="place-workspace"><header class="place-toolbar"><div><h2>${t("만날 장소", "Meeting place")}</h2><p class="meta">${t("검색 결과나 지도 핀을 눌러 선택하세요.", "Select a search result or a map pin.")}</p></div>${placeHelperMarkup(m)}</header><form id="${editing?'final-edit-form':'place-form'}" class="venue-editor" autocomplete="off"><label for="place-query">${t("장소 검색·입력", "Search or enter a place")}</label><div class="venue-search-row"><input id="place-query" name="name" value="${bindValue(item.place_name||'')}" maxlength="80" required placeholder="${t("장소명 또는 주소 · 예: 신촌 독수리다방", "Place or address, e.g. Doksuri Dabang")}"><button id="search-place" type="button">${t("검색", "Search")}</button></div><div class="venue-search-body"><div id="place-map" class="place-map"></div><div id="place-search-results" aria-live="polite"></div></div><div id="selected-place" class="selected-place" aria-live="polite"></div><details class="place-extra"><summary>${t("주소·링크·안내 직접 수정", "Edit address, link or note")}</summary><div class="stack">${field(t("위치·주소", "Address"),"region",item.place_region||'',"text",'maxlength="200"')}${field(t("장소 정보 URL", "Place URL"),"url",item.place_url||'',"url",'maxlength="2000"')}${field(t("참여자에게 안내", "Note for participants"),"description",item.place_description||'',"text",'maxlength="500"')}<label class="place-example"><input type="checkbox" name="is_example" ${item.place_is_example?'checked':''}>${t("가상의 장소", "Fictional place")}</label></div></details>${errorHtml}<footer class="venue-confirm-bar"><p class="meta">${t("선택한 장소는 확정 전까지 변경할 수 있습니다.", "You can change the selection before confirming.")}</p><div class="row"><button type="submit" class="primary">${editing?t("변경 저장","Save changes"):t("이 장소로 확정","Confirm this place")}</button>${editing?button(t("수정 취소","Discard changes"),"discard-place-edit"):''}</div></footer></form></section>`;
+  return `<section class="place-workspace"><header class="place-toolbar"><div><h2>${t("만날 장소", "Meeting place")}</h2><p class="meta">${t("검색 결과나 지도 핀을 눌러 선택하세요. 추천 장소 외에도 직접 정할 수 있습니다.", "Select a search result or map pin, or enter your own venue.")}</p></div>${placeHelperMarkup(m)}</header><form id="${editing?'final-edit-form':'place-form'}" class="venue-editor" autocomplete="off"><input type="hidden" name="is_area" value="${item.place_is_area ? "on" : ""}"><label for="place-query">${t("장소 검색·입력", "Search or enter a place")}</label><div class="venue-search-row"><input id="place-query" name="name" value="${bindValue(item.place_name||'')}" maxlength="80" required placeholder="${t("장소명 또는 주소 · 예: 신촌 독수리다방", "Place or address, e.g. Doksuri Dabang")}"><button id="search-place" type="button">${t("검색", "Search")}</button></div><div class="venue-search-body"><div id="place-map" class="place-map"></div><div id="place-search-results" aria-live="polite"></div></div><div id="selected-place" class="selected-place" aria-live="polite"></div><details class="place-extra"><summary>${t("주소·링크·안내 직접 수정", "Edit address, link or note")}</summary><div class="stack">${field(t("위치·주소", "Address"),"region",item.place_region||'',"text",'maxlength="200"')}${field(t("장소 정보 URL", "Place URL"),"url",item.place_url||'',"url",'maxlength="2000"')}${field(t("참여자에게 안내", "Note for participants"),"description",item.place_description||'',"text",'maxlength="500"')}<label class="place-example"><input type="checkbox" name="is_example" ${item.place_is_example?'checked':''}>${t("가상의 장소", "Fictional place")}</label></div></details>${errorHtml}<footer class="venue-confirm-bar"><p class="meta">${t("선택한 장소는 확정 전까지 변경할 수 있습니다.", "You can change the selection before confirming.")}</p><div class="row"><button type="submit" class="primary">${editing?t("변경 저장","Save changes"):t("이 장소로 확정","Confirm this place")}</button>${editing?button(t("수정 취소","Discard changes"),"discard-place-edit"):''}</div></footer></form></section>`;
 }
 function placeMarkup(m) {
   const own=m.host_id===state.user.id;
@@ -1398,7 +1439,7 @@ function bindPlaceSearch(m) {
   if(helperDialog){
     $("#open-place-helper").onclick=()=>helperDialog.showModal();
     $("#close-place-helper").onclick=()=>helperDialog.close();
-    helperDialog.addEventListener('close',()=>$("#open-place-helper")?.focus());
+    helperDialog.addEventListener('close',()=>{const place=helperDialog.dataset.focusPlace==='true';delete helperDialog.dataset.focusPlace;(place?$("#place-query"):$("#open-place-helper"))?.focus();});
   }
   if(!mapTarget)return;
   let points=[],map,sequence=0,selected;
@@ -1411,6 +1452,7 @@ function bindPlaceSearch(m) {
     form.elements.region.value=p.address||'';
     form.elements.url.value=window.MoaMaps.placeUrl(p);
     form.elements.is_example.checked=false;
+    form.elements.is_area.value="";
     form.dispatchEvent(new Event('input',{bubbles:true}));
     showSelection();drawResults();map?.setPoints(points,p.id);
     helperDialog?.close();
@@ -1445,9 +1487,11 @@ function bindPlaceSearch(m) {
   $("#search-place").onclick=()=>{const query=form.elements.name.value.trim();if(query.length>=2)search(query);else status(t("장소명이나 주소를 두 글자 이상 입력하세요.","Enter at least two characters."));};
   form.elements.name.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();$("#search-place").click();}};
   form.elements.name.addEventListener('input',()=>{
+    if(form.elements.is_area.value && form.elements.name.value.trim()!==m.place_name)form.elements.is_area.value="";
     sequence++;
     if(selected&&form.elements.name.value!==selected.name){selected=null;form.elements.region.value='';form.elements.url.value='';form.elements.description.value='';showSelection();map?.setPoints(points);}
   });
+  for(const key of ['region','url'])form.elements[key].addEventListener('input',()=>{if(form.elements[key].value.trim())form.elements.is_area.value="";});
   form.addEventListener('venue-selected',async ev=>{
     const venue=ev.detail;
     if(Number.isFinite(venue.latitude)&&Number.isFinite(venue.longitude)){await selectPlace(venue);return;}
@@ -1460,19 +1504,20 @@ function bindPlaceSearch(m) {
 }
 function bindFinalMap(m){
   const target=$("#final-place-map");if(!target)return;
+  if(m.place_is_area)return;
   const point=window.MoaMaps.pointFromUrl(m.place_url,m.place_name,m.place_region);
   window.MoaMaps.mount(target,{t,points:point?[point]:[],readonly:true,select:p=>{const label=$("#final-map-selection");if(label)label.textContent=`${p.name} · ${p.address||''}`;}}).then(()=>{
     if(!point&&target.isConnected){const status=target.querySelector('.map-status');if(status)status.textContent=t("지도 위치를 선택하지 않고 입력한 장소입니다.","This place was entered without selecting a map location.");}
   });
 }
 function finalMarkup(m) {
-  return `<h2>${t("약속이 확정되었습니다", "Your meeting is confirmed")}</h2><p class="lead">${t("확정 내용을 확인하고 참여자에게 공유하세요.", "Review the time and place, then share the details.")}</p><section class="panel confirmed-panel final-summary spaced"><h3>${t("확정 정보", "Confirmed details")}</h3><dl class="confirmed-facts"><div><dt>${t("언제", "When")}</dt><dd class="confirmed-date-time"><span>${bindValue(dateLabel(m.confirmed_date))}</span><strong>${bindValue(`${hm(m.confirmed_start)}–${hm(m.confirmed_end)}`)}</strong><small>KST</small></dd></div><div><dt>${t("어디서", "Where")}</dt><dd>${bindValue(m.place_name)}${m.place_region ? `<small>${bindValue(m.place_region)}</small>` : ""}</dd></div>${m.place_description ? `<div><dt>${t("안내", "Note")}</dt><dd class="description">${bindValue(m.place_description)}</dd></div>` : ""}</dl><div id="final-place-map" class="place-map final-place-map"></div><p id="final-map-selection" class="meta" aria-live="polite"></p>${m.place_url ? `<a href="${bindValue(m.place_url)}" target="_blank" rel="noopener noreferrer">${t("장소 정보", "Place details")}</a>` : ""}${m.place_is_example ? `<p class="meta">${t("데모 예시 장소", "Fictional demo venue")}</p>` : ""}<div class="row spaced final-actions">${button(t("확정 정보 공유", "Share confirmed details"), "tab", 'data-tab="share"', "primary")}${m.host_id === state.user.id ? button(t("시간 변경", "Change time"), "tab", 'data-tab="results"') + button(t("장소 수정", "Edit place"), "tab", 'data-tab="edit-final"') : ""}</div></section><p class="meta spaced">${t("약속 삭제 예정", "Scheduled deletion")}: ${timestamp(m.expires_at)}<br>${t("확정된 약속은 새 참여자를 받지 않아요.", "Confirmed meetings do not accept new participants.")}</p><div class="row spaced">${button(t("참여자", "Participants"), "tab", 'data-tab="members"')}${button(t("약속 자료", "Meeting resources"), "tab", 'data-tab="links"')}</div>`;
+  return `<h2>${t("약속이 확정되었습니다", "Your meeting is confirmed")}</h2><p class="lead">${t("확정 내용을 확인하고 참여자에게 공유하세요.", "Review the time and place, then share the details.")}</p><section class="panel confirmed-panel final-summary spaced"><h3>${t("확정 정보", "Confirmed details")}</h3><dl class="confirmed-facts"><div><dt>${t("언제", "When")}</dt><dd class="confirmed-date-time"><span>${bindValue(dateLabel(m.confirmed_date))}</span><strong>${bindValue(`${hm(m.confirmed_start)}–${hm(m.confirmed_end)}`)}</strong><small>KST</small></dd></div><div><dt>${m.place_is_area?t("만날 지역", "Meeting area"):t("어디서", "Where")}</dt><dd>${bindValue(m.place_name)}${m.place_region && !m.place_is_area ? `<small>${bindValue(m.place_region)}</small>` : ""}${m.place_is_area?`<small>${t("세부 장소는 정하지 않았습니다.", "No specific venue is set.")}</small>`:""}</dd></div>${m.place_description ? `<div><dt>${t("안내", "Note")}</dt><dd class="description">${bindValue(m.place_description)}</dd></div>` : ""}</dl>${m.place_is_area?"":'<div id="final-place-map" class="place-map final-place-map"></div><p id="final-map-selection" class="meta" aria-live="polite"></p>'}${m.place_url ? `<a href="${bindValue(m.place_url)}" target="_blank" rel="noopener noreferrer">${t("장소 정보", "Place details")}</a>` : ""}${m.place_is_example ? `<p class="meta">${t("데모 예시 장소", "Fictional demo venue")}</p>` : ""}<div class="row spaced final-actions">${button(t("확정 정보 공유", "Share confirmed details"), "tab", 'data-tab="share"', "primary")}${m.host_id === state.user.id ? button(t("시간 변경", "Change time"), "tab", 'data-tab="results"') + button(t("장소 수정", "Edit place"), "tab", 'data-tab="edit-final"') : ""}</div></section>${attendanceMarkup(m)}<p class="meta spaced">${t("약속 삭제 예정", "Scheduled deletion")}: ${timestamp(m.expires_at)}<br>${t("확정된 약속은 새 참여자를 받지 않아요.", "Confirmed meetings do not accept new participants.")}</p><div class="row spaced">${button(t("참여자", "Participants"), "tab", 'data-tab="members"')}${button(t("약속 자료", "Meeting resources"), "tab", 'data-tab="links"')}</div>`;
 }
 function shareText(m) {
   return [
     m.name,
     timeText(m),
-    m.place_name,
+    m.place_is_area ? `${t("만날 지역", "Meeting area")}: ${m.place_name}` : m.place_name,
     m.place_region,
     m.place_description,
     m.place_url,
@@ -1512,11 +1557,12 @@ function rememberPlaceDraft(m, form) {
     place_description: fields.description,
     place_url: fields.url,
     place_is_example: fields.is_example === "on",
+    place_is_area: fields.is_area === "on",
   };
   const key = placeDraftKey(m);
   if (
     Object.entries(values).every(
-      ([k, v]) => v === (k === "place_is_example" ? !!m[k] : m[k]),
+      ([k, v]) => v === (k === "place_is_example" || k === "place_is_area" ? !!m[k] : m[k]),
     )
   ) {
     clearPlaceDraft(m);
@@ -1590,14 +1636,14 @@ async function invitePreviewView(token, v) {
     return;
   }
   shell(
-    `<h1>${i.scope === "project" ? t("그룹 초대", "You are invited to a group") : t("약속 초대", "You are invited to a meeting")}</h1><p class="meta tight">${bindValue(i.group_name)}${i.scope === "meeting" ? " / " + bindValue(i.name) : ""}</p><section class="panel form-panel spaced"><h2>${bindValue(i.name)}</h2>${i.scope === "meeting" ? `<p class="spaced">${dateLabel(i.start_date)} – ${dateLabel(i.end_date)} · ${hm(i.day_start)}–${hm(i.day_end)}</p><p class="meta tight">${t("약속 삭제 예정", "Scheduled deletion")}: ${timestamp(i.deletes_at)}</p>` : `<p class="spaced">${bindValue(i.description)}</p>`}<p class="meta tight">${t("초대 유효 기간", "Invitation valid until")}: ${timestamp(i.expires_at)}</p><p class="note spaced">${i.scope === "meeting" ? (i.group_join_required ? t(`이 약속에 참여하려면 ‘${bindValue(i.group_name)}’ 그룹에 가입해야 합니다. 가입하면 그룹 공통 자료·참여자·약속 목록을 볼 수 있습니다. 다른 약속은 각각 참여합니다.`, `To join this meeting, join “${bindValue(i.group_name)}”. You will be able to see shared resources, group participants and the meeting list. Join other meetings separately.`) : t("이 그룹의 멤버로서 해당 약속에 참여합니다. 다른 약속 참여 상태는 바뀌지 않습니다.", "Join this meeting as a group member. Your participation in other meetings stays unchanged.")) : t("그룹 공통 자료를 공유합니다. 약속은 각각 참여합니다.", "Shared group resources are included. Join each meeting separately.")}</p><form id="join-form" class="spaced">${errorHtml}<button class="primary" type="submit">${i.joined ? t("열기", "Open") : i.group_join_required ? t("그룹 가입 및 약속 참여", "Join group and meeting") : t("초대 수락", "Accept invitation")}</button></form></section>`,
+    `<h1>${i.scope === "project" ? t("그룹 초대", "You are invited to a group") : t("약속 초대", "You are invited to a meeting")}</h1><p class="meta tight">${bindValue(i.group_name)}${i.scope === "meeting" ? " / " + bindValue(i.name) : ""}</p><section class="panel form-panel spaced"><h2>${bindValue(i.name)}</h2>${i.scope === "meeting" ? `<p class="spaced">${dateLabel(i.start_date)} – ${dateLabel(i.end_date)} · ${hm(i.day_start)}–${hm(i.day_end)}</p><p class="meta tight">${t("약속 삭제 예정", "Scheduled deletion")}: ${timestamp(i.deletes_at)}</p>` : `<p class="spaced">${bindValue(i.description)}</p>`}<p class="meta tight">${t("초대 유효 기간", "Invitation valid until")}: ${timestamp(i.expires_at)}</p><p class="note spaced">${i.scope === "meeting" ? (i.group_join_required ? t(`이 약속에 참여하려면 ‘${bindValue(i.group_name)}’ 그룹에 가입해야 합니다. 가입하면 그룹 공통 자료·참여자·약속 목록을 볼 수 있습니다. 다른 약속은 각각 참여합니다.`, `To join this meeting, join “${bindValue(i.group_name)}”. You will be able to see shared resources, group participants and the meeting list. Join other meetings separately.`) : t("이 그룹의 멤버로서 해당 약속에 참여합니다. 다른 약속 참여 상태는 바뀌지 않습니다.", "Join this meeting as a group member. Your participation in other meetings stays unchanged.")) : t("그룹 공통 자료를 공유합니다. 약속은 각각 참여합니다.", "Shared group resources are included. Join each meeting separately.")}</p><form id="join-form" class="spaced">${i.group_join_required ? `<label class="row spaced"><input type="checkbox" name="confirm_group_join" required> ${t("그룹 공통 자료·참여자·약속 목록 접근 범위를 확인했고, 그룹 가입에 동의합니다.", "I understand access to shared resources, members and the meeting list, and agree to join the group.")}</label>` : ""}${errorHtml}<button class="primary" type="submit">${i.joined ? t("열기", "Open") : i.group_join_required ? t("그룹 가입 및 약속 참여", "Join group and meeting") : t("초대 수락", "Accept invitation")}</button></form></section>`,
   );
   bindForm($("#join-form"), async () => {
     let r;
     try {
       r = await api("/invites/join", "POST", {
         token,
-        confirm_group_join: i.group_join_required === true,
+        confirm_group_join: i.group_join_required === true && $("#join-form [name=confirm_group_join]")?.checked === true,
       });
     } catch (err) {
       if (err.code === "group_join_required") {
@@ -1680,6 +1726,12 @@ async function meetingView(id, v) {
   bindFinalMap(m);
   if ($("#place-helper-content")) await window.MoaPlaceHelper.mount($("#place-helper-content"), {
     m, own: m.host_id === state.user.id, api, t, field, select, bindForm, provinces, toast,
+    onAreaConfirmed: async (area) => {
+      await api(`/meetings/${m.id}/confirm-place`, "POST", { name: area.name, region: "", description: "", url: "", is_area: true, time_revision: m.time_revision });
+      state.tab = "final";
+      await refresh();
+      await route();
+    },
   });
   if (v !== state.routeVersion) return;
   if (state.tab === "results") bindHeatmap();
@@ -1700,6 +1752,7 @@ async function meetingView(id, v) {
         description: v.description,
         url: v.url,
         is_example: v.is_example === "on",
+        is_area: v.is_area === "on",
         reset_origins: v.reset_origins === "on",
         time_revision: m.time_revision,
       });
@@ -1725,6 +1778,7 @@ async function meetingView(id, v) {
       await api(`/meetings/${m.id}/confirm-place`, "POST", {
         ...v,
         is_example: v.is_example === "on",
+        is_area: v.is_area === "on",
         time_revision: m.time_revision,
       });
       state.tab = "final";
@@ -1994,6 +2048,7 @@ function updateSlots() {
     const yes = selectedSlots.has(el.dataset.slot),
       busy = busySlots.has(el.dataset.slot);
     el.setAttribute("aria-pressed", String(yes));
+    el.setAttribute("aria-label", slotAccessibleLabel(el.dataset.day, el.dataset.time, el.dataset.slot));
     el.classList.toggle("busy", busy && !yes);
     render(
       el,
@@ -2041,7 +2096,7 @@ function meetingOptions() {
     own = m.host_id === state.user.id;
   render(
     dialog,
-    `<div class="meeting-options-heading"><h2 id="dialog-title">${t("약속 관리", "Manage meeting")}</h2><button type="button" class="meeting-options-close" data-action="close" aria-label="${t("닫기", "Close")}" title="${t("닫기", "Close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div><p class="note">${t("약속 정보 삭제 예정", "Scheduled deletion of meeting details")}: ${timestamp(m.expires_at)} KST</p><div class="stack spaced">${own ? `${button(t("약속 설정 편집", "Edit meeting settings"), "edit-meeting")}${button(t("시간 수집 다시 시작", "Restart availability"), "reopen")}${button(t("약속 삭제", "Delete meeting"), "delete-meeting", "", "danger")}` : button(t("약속 탈퇴", "Leave meeting"), "leave", `data-scope="meeting" data-id="${m.id}"`, "danger")}</div>`,
+    `<div class="meeting-options-heading"><h2 id="dialog-title">${t("약속 관리", "Manage meeting")}</h2><button type="button" class="meeting-options-close" data-action="close" aria-label="${t("닫기", "Close")}" title="${t("닫기", "Close")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div><p class="note">${t("약속 정보 삭제 예정", "Scheduled deletion of meeting details")}: ${timestamp(m.expires_at)} KST</p><div class="stack spaced">${own ? `${button(t("약속 설정 편집", "Edit meeting settings"), "edit-meeting")}${!m.participants_locked ? button(t("시간 수집 다시 시작", "Restart availability"), "reopen") : `<a class="button-link" href="#meeting-new/${m.project_id}">${t("새 약속 만들기", "Create a new meeting")}</a>`}${button(t("약속 삭제", "Delete meeting"), "delete-meeting", "", "danger")}` : m.status === "collecting" ? button(t("약속 탈퇴", "Leave meeting"), "leave", `data-scope="meeting" data-id="${m.id}"`, "danger") : ""}${attendanceMarkup(m)}</div>`,
   );
   dialog.showModal();
 }
@@ -2392,27 +2447,36 @@ async function action(ev) {
         a === "remove-member"
           ? scope === "project"
             ? t(
-                "그룹과 모든 약속에서 내보냅니다. 시간이 정해진 약속은 확정 시간·장소와 모든 응답을 지우고 다시 시간 조율을 시작합니다. 재참여 허용 전에는 돌아올 수 없습니다.",
+                "그룹과 모든 약속에서 내보냅니다. 정해진 시간·장소와 다른 참여자의 응답은 유지됩니다. 재참여 허용 전에는 돌아올 수 없습니다.",
                 "Remove this person from the group and all its meetings. Their responses and departure areas are deleted; final decisions remain. Both group and meeting links are blocked until rejoining is allowed.",
               )
             : t(
-                "이 약속에서만 내보냅니다. 시간이 정해졌다면 확정 시간·장소와 모든 응답을 지우고 다시 시간 조율을 시작합니다. 그룹 멤버 자격은 유지됩니다.",
+                "이 약속에서만 내보냅니다. 정해진 시간·장소와 다른 참여자의 응답은 유지됩니다. 그룹 멤버 자격은 유지됩니다.",
                 "Remove this person from this meeting only. Their responses and departure areas are deleted; final decisions and group membership remain.",
               )
           : t(
-              "이 사용자가 초대 URL로 다시 참여할 수 있도록 허용할까요?",
-              "Allow this user to join again using an invitation link?",
+              "재참여 제한을 해제할까요? 확정된 약속에는 새로 참여할 수 없습니다.",
+              "Lift the rejoining restriction? Confirmed meetings remain closed to new participants.",
             ),
         async () => {
           await api(
             `/${scope === "project" ? "projects" : "meetings"}/${id}/members/${Number(b.dataset.user)}${a === "restore-member" ? "/restore" : ""}`,
             a === "restore-member" ? "POST" : "DELETE",
-            a === "remove-member" ? { reset_time: true } : {},
+            {},
           );
           await refresh();
           await route();
         },
       );
+      return;
+    }
+    if (a === "attendance") {
+      dialog.close();
+      const m = state.meeting, attending = b.dataset.attending === "true";
+      confirmation(attending ? t("불참 취소", "Restore attendance") : t("약속 불참", "Decline meeting"), t("그룹 가입과 정해진 시간·장소는 유지됩니다. 참여 상태만 바꿀까요?", "Group membership, time and place remain. Change only your attendance?"), async () => {
+        await api(`/meetings/${m.id}/attendance`, "PUT", { attending, time_revision: m.time_revision });
+        await refresh(); await route();
+      });
       return;
     }
     if (a === "leave") {
@@ -2421,18 +2485,18 @@ async function action(ev) {
         t("탈퇴 확인", "Confirm leaving"),
         scope === "project"
           ? t(
-              "그룹과 모든 약속에서 나갑니다. 시간이 정해진 약속은 확정 시간·장소와 모든 응답을 지우고 다시 시간 조율을 시작합니다. 탈퇴할까요?",
+              "그룹과 모든 약속에서 나갑니다. 정해진 시간·장소와 다른 참여자의 응답은 유지됩니다. 탈퇴할까요?",
               "Leave this group and all its meetings? Your responses and departure areas will be deleted; final decisions remain.",
             )
           : t(
-              "이 약속에서 나갑니다. 시간이 정해졌다면 확정 시간·장소와 모든 응답을 지우고 다시 시간 조율을 시작합니다. 그룹 멤버 자격은 유지됩니다. 탈퇴할까요?",
+              "이 약속에서 나갑니다. 정해진 시간·장소와 다른 참여자의 응답은 유지됩니다. 그룹 멤버 자격은 유지됩니다. 탈퇴할까요?",
               "Leave this meeting and delete your responses and departure areas? Your group membership and other meetings remain.",
             ),
         async () => {
           await api(
             `/${scope === "project" ? "projects" : "meetings"}/${id}/leave`,
             "POST",
-            { reset_time: true },
+            {},
           );
           await refresh();
           nav("#groups");

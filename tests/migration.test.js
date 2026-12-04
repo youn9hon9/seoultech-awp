@@ -23,7 +23,7 @@ test("v1→v5 마이그레이션: 백업·개인 일정·가입 범위·확정�
       .get().created_at;
     migrate(db, schema, file);
     assert.ok(fs.existsSync(file + ".before-v2.db"));
-    assert.equal(db.pragma("user_version", { simple: true }), 6);
+    assert.equal(db.pragma("user_version", { simple: true }), 8);
     const m = db.prepare("SELECT * FROM meetings").get();
     assert.equal(m.place_name, "예시 장소");
     assert.equal(m.status, "confirmed");
@@ -79,7 +79,7 @@ test("v2→v5: 만료 시각을 종료 기준으로 이관, 초대·응답 보�
     );
     migrate(db, schema, file);
     assert.ok(fs.existsSync(file + ".before-v3.db"));
-    assert.equal(db.pragma("user_version", { simple: true }), 6);
+    assert.equal(db.pragma("user_version", { simple: true }), 8);
     assert.equal(
       db.prepare("SELECT expires_at FROM meetings").get().expires_at,
       Date.parse("2026-12-16T00:00:00+09:00"),
@@ -127,7 +127,7 @@ test("v3→v5: 서비스 제한 제거, 기존 바로가기·약속 보존, 백�
       ),
     );
     migrate(db, schema, file);
-    assert.equal(db.pragma("user_version", { simple: true }), 6);
+    assert.equal(db.pragma("user_version", { simple: true }), 8);
     assert.ok(fs.existsSync(file + ".before-v4.db"));
     assert.deepEqual(
       db.prepare("SELECT * FROM shortcuts ORDER BY id").all(),
@@ -181,7 +181,7 @@ test("v4→v5: 약속 전용 참여자 권한 확대 없이 백업·정리, 이�
       .prepare("SELECT * FROM availability_slots WHERE user_id=3")
       .all();
     migrate(db, schema, file);
-    assert.equal(db.pragma("user_version", { simple: true }), 6);
+    assert.equal(db.pragma("user_version", { simple: true }), 8);
     assert.ok(fs.existsSync(file + ".before-v5.db"));
     const backup = new Database(file + ".before-v5.db", { readonly: true });
     assert.ok(backup.prepare("SELECT 1 FROM responses WHERE user_id=2").get());
@@ -272,11 +272,44 @@ test('v5→v6: 기존 자료를 보존하고 선택형 장소 도우미 테이�
     db.exec(schema.split('-- Optional place helper:')[0] + 'PRAGMA user_version=5;');
     db.exec("INSERT INTO users(id,name,email,password_hash) VALUES(1,'기존 사용자','existing@test','hash'); INSERT INTO projects(id,owner_id,name) VALUES(1,1,'보존할 그룹'); INSERT INTO project_members VALUES(1,1)");
     migrate(db, schema, file);
-    assert.equal(db.pragma('user_version',{simple:true}),6);
+    assert.equal(db.pragma('user_version',{simple:true}),8);
     assert.equal(db.prepare('SELECT name FROM projects WHERE id=1').get().name,'보존할 그룹');
     assert.equal(db.prepare('SELECT count(*) n FROM place_helpers').get().n,0);
     assert.ok(fs.existsSync(file+'.before-v6.db'));
     migrate(db,schema,file);
     assert.deepEqual(db.pragma('foreign_key_check'),[]);
   } finally {db.close();fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('v6→v7: 지역만 확정 표시를 추가하고 기존 장소를 보존한다', () => {
+  const db = new Database(':memory:');
+  try {
+    db.exec(schema.replace(/^ place_is_area .*\n/m, '').replace('PRAGMA user_version=8;', 'PRAGMA user_version=6;'));
+    db.exec("INSERT INTO users(id,name,email,password_hash) VALUES(1,'기존 사용자','old@test','hash'); INSERT INTO projects(id,owner_id,name) VALUES(1,1,'그룹'); INSERT INTO meetings(id,project_id,host_id,name,start_date,end_date,day_start,day_end,status,confirmed_date,confirmed_start,confirmed_end,place_name) VALUES(1,1,1,'약속','2026-12-07','2026-12-08',540,660,'confirmed','2026-12-07',540,600,'기존 장소')");
+    migrate(db, schema, ':memory:');
+    assert.equal(db.pragma('user_version', { simple: true }), 8);
+    assert.deepEqual(db.prepare('SELECT place_name,place_is_area FROM meetings WHERE id=1').get(), { place_name: '기존 장소', place_is_area: 0 });
+    migrate(db, schema, ':memory:');
+  } finally {db.close();}
+});
+
+
+test('v7→v8: 확정 정보 보존·인원 잠금·불참 참조 무결성', () => {
+  const db = new Database(':memory:');
+  try {
+    db.pragma('foreign_keys=ON');
+    const legacy=schema.split('CREATE TRIGGER IF NOT EXISTS confirmed_participants_insert')[0].replace(/^ participants_locked .*\n/m,'');
+    db.exec(legacy+'PRAGMA user_version=7;');
+    db.exec("INSERT INTO users(id,name,email,password_hash) VALUES(1,'기존 사용자','v7@test','hash'); INSERT INTO projects(id,owner_id,name) VALUES(1,1,'그룹'); INSERT INTO project_members VALUES(1,1); INSERT INTO meetings(id,project_id,host_id,name,start_date,end_date,day_start,day_end,status,confirmed_date,confirmed_start,confirmed_end,place_name) VALUES(1,1,1,'약속','2026-12-07','2026-12-08',540,660,'confirmed','2026-12-07',540,600,'기존 장소'); INSERT INTO meeting_members VALUES(1,1)");
+    migrate(db,schema,':memory:');
+    assert.equal(db.pragma('user_version',{simple:true}),8);
+    assert.deepEqual(db.prepare('SELECT place_name,confirmed_date,confirmed_start,confirmed_end,participants_locked FROM meetings').get(),{place_name:'기존 장소',confirmed_date:'2026-12-07',confirmed_start:540,confirmed_end:600,participants_locked:1});
+    db.exec('INSERT INTO meeting_absences(meeting_id,user_id) VALUES(1,1)');
+    assert.throws(()=>db.exec('INSERT INTO meeting_absences(meeting_id,user_id) VALUES(1,999)'),/FOREIGN KEY/);
+    migrate(db,schema,':memory:');
+    assert.equal(db.prepare('SELECT count(*) n FROM meeting_absences').get().n,1);
+    db.exec('DELETE FROM meeting_members WHERE meeting_id=1 AND user_id=1');
+    assert.equal(db.prepare('SELECT count(*) n FROM meeting_absences').get().n,0);
+    assert.deepEqual(db.pragma('foreign_key_check'),[]);
+  } finally {db.close();}
 });

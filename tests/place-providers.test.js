@@ -85,9 +85,16 @@ test("Google Places는 실제 대중교통 지점만 반환하고 Routes에 확�
 });
 test("검색 출처가 있는 구간만 후보로 만들고 개인 출발지·프로필은 Gemini 요청에서 제외한다", async () => {
   const section =
-    "주소: 공개 주소\n추천 이유: 대화할 수 있다는 공식 안내가 있습니다.\n확인할 점: 좌석은 방문 전 확인하세요.";
+    "주소: 테스트 주소 123\n추천 이유: 대화할 수 있다는 공식 안내가 있습니다.\n확인할 점: 좌석은 방문 전 확인하세요.";
   let sent;
   global.fetch = async (url, options) => {
+    const place={id:"verified-cafe",displayName:{text:"실제 카페"},formattedAddress:"테스트 주소 123",location:{latitude:37.56,longitude:126.94},googleMapsUri:"https://maps.google.com/verified",utcOffsetMinutes:540,rating:4.2,userRatingCount:120};
+    if (url.includes("places:searchText")) return json({places:[place]});
+    if (url.includes("places.googleapis.com/v1/places/")) {
+      assert.match(options.headers["X-Goog-FieldMask"],/currentOpeningHours/);
+      assert.match(options.headers["X-Goog-FieldMask"],/reviews/);
+      return json(place);
+    }
     sent = JSON.parse(options.body);
     return json({
       candidates: [
@@ -125,7 +132,8 @@ test("검색 출처가 있는 구간만 후보로 만들고 개인 출발지·�
   const result = await providers.searchSpaces({
     area: {
       name: "후보 역",
-      address: "공개 주소",
+      latitude:37.56,longitude:126.94,
+      address: "테스트 주소 123",
       average_minutes: 20,
       max_minutes: 35,
       private_origin: "비밀 출발지",
@@ -142,9 +150,13 @@ test("검색 출처가 있는 구간만 후보로 만들고 개인 출발지·�
     origins: ["비밀 출발지"],
   });
   assert.equal(result.venues.length, 1);
-  assert.equal(result.venues[0].sources.length, 1);
-  assert.equal(result.venues[0].address, "공개 주소");
-  assert.equal(result.venues[0].cautions, "좌석은 방문 전 확인하세요.");
+  assert.equal(result.venues[0].sources.length, 2);
+  assert.equal(result.venues[0].address, "테스트 주소 123");
+  assert.match(result.venues[0].cautions, /보장하지/);
+  assert.equal(result.venues[0].id,"verified-cafe");
+  assert.equal(result.venues[0].evidence.rating,4.2);
+  assert.equal(result.venues[0].evidence.opening.status,"unknown");
+  assert.doesNotMatch(result.venues[0].reason,/대화할 수 있다는 공식 안내/);
   assert.equal(JSON.stringify(sent).includes("비밀"), false);
   assert.deepEqual(sent.tools, [{ googleSearch: {} }]);
   const conditions = JSON.parse(sent.contents[0].parts[0].text);
@@ -187,4 +199,28 @@ test("검색 미실행·출처 누락·외부 실패는 허위 추천 대신 오
     await providers.transit({ id: "a" }, { id: "b" }, "2026-12-05T05:00:00Z"),
     null,
   );
+});
+
+test("Places 연동: 일부 실패는 제외, 전부 실패·동명이점·영업 불일치는 추천으로 포장하지 않는다", async () => {
+ const args={area:{latitude:37.56,longitude:126.94,name:'신촌역'},date:'2026-12-05',start:600,end:660,language:'ko'};
+ const candidate={name:'검증카페',address:'서울 서대문구 검증로 123',sources:[{title:'근거',url:'https://example.com/source'}]};
+ const place={id:'verified',displayName:{text:candidate.name},formattedAddress:candidate.address,location:{latitude:37.56,longitude:126.94},googleMapsUri:'https://maps.google.com/verified',utcOffsetMinutes:540,rating:3.2,userRatingCount:25};
+ global.fetch=async url=>url.includes('searchText')?json({places:[place]}):json(place);
+ const result=await providers.verifyVenues([candidate],args);
+ assert.equal(result.venues[0].evidence.opening.status,'unknown');
+ assert.match(result.venues[0].reason,/확인할 수 없습니다/);
+ global.fetch=async url=>url.includes('searchText')?json({places:[place]}):json({...place,businessStatus:'CLOSED_PERMANENTLY'});
+ await assert.rejects(providers.verifyVenues([candidate],args),e=>e.status===502);
+ global.fetch=async ()=>json({places:[place,{...place,id:'another-branch'}]});
+ await assert.rejects(providers.verifyVenues([candidate],args),e=>e.status===502);
+ global.fetch=async ()=>new Response('unavailable',{status:503});
+ await assert.rejects(providers.verifyVenues([candidate],args),e=>e.status===502);
+ global.fetch=async (url,options)=>{
+   if(url.includes('searchText')) return JSON.parse(options.body).textQuery.includes('실패카페')?new Response('',{status:429}):json({places:[place]});
+   return json(place);
+ };
+ const partial=await providers.verifyVenues([{...candidate,name:'실패카페'},candidate],args);
+ assert.equal(partial.venues.length,1);assert.equal(partial.unverified_count,1);
+ global.fetch=async url=>url.includes('searchText')?json({places:[place]}):new Response('{broken',{status:200});
+ await assert.rejects(providers.verifyVenues([candidate],args),e=>e.status===502);
 });
