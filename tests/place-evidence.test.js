@@ -29,6 +29,14 @@ test('장소 동일성: 동명이점·다른 지점·먼 지역·중복 결과�
  assert.equal(matchPlace(candidate,[a,{...a,id:'b'}],area),null);
  assert.equal(matchPlace(candidate,[{...a,latitude:35}],area),null);
  assert.equal(matchPlace({name:a.name,address:''},[a],area).id,'a');
+ assert.equal(matchPlace(candidate,[{...a,address:'서울 서대문구 연세로 99'}],area),null);
+ const lot={...a,name:'채움',address:'서울 마포구 노고산동 1-3'};
+ const road={name:'채움',address:'서울 마포구 신촌로 140'};
+ assert.equal(matchPlace(road,[lot],area).id,'a');
+ assert.equal(matchPlace(road,[lot,{...lot,id:'other'}],area),null);
+ const reordered={...a,name:'신촌 스터디룸 꿈틀',address:'서울 서대문구 창천동 33-25 4층'};
+ assert.equal(matchPlace({name:'꿈틀 스터디룸 신촌점',address:'서울 서대문구 신촌역 유플렉스 인근'},[reordered],area).id,'a');
+ assert.equal(matchPlace({name:'스타벅스 신촌점',address:'서울 서대문구 신촌역 인근'},[{...a,name:'스타벅스 이대점',address:'서울 서대문구 창천동 33-25'}],area),null);
 });
 test('근거 부족·낮은 평점·부정 리뷰를 숨기거나 긍정 사실로 바꾸지 않는다',()=>{
  const a=evaluate(place,meeting,'',now);assert.equal(a.rating,null);assert.equal(a.review_count,null);assert.deepEqual(a.reviews,[]);
