@@ -126,4 +126,45 @@ BEGIN SELECT RAISE(ABORT, 'leave meetings before changing group membership'); EN
 CREATE TRIGGER IF NOT EXISTS group_member_departure AFTER DELETE ON project_members BEGIN
  DELETE FROM meeting_members WHERE user_id=OLD.user_id AND meeting_id IN (SELECT id FROM meetings WHERE project_id=OLD.project_id);
 END;
-PRAGMA user_version=5;
+-- Optional place helper: public representative points, never home addresses.
+CREATE TABLE IF NOT EXISTS place_helpers (
+ meeting_id INTEGER PRIMARY KEY REFERENCES meetings(id) ON DELETE CASCADE,
+ generation TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
+ started_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS helper_origins (
+ meeting_id INTEGER NOT NULL REFERENCES place_helpers(meeting_id) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL, province TEXT NOT NULL, district TEXT NOT NULL,
+ point_json TEXT NOT NULL, updated_at INTEGER NOT NULL,
+ PRIMARY KEY(meeting_id,user_id),
+ FOREIGN KEY(meeting_id,user_id) REFERENCES meeting_members(meeting_id,user_id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS helper_results (
+ meeting_id INTEGER PRIMARY KEY REFERENCES place_helpers(meeting_id) ON DELETE CASCADE,
+ revision INTEGER NOT NULL, payload_json TEXT NOT NULL, expires_at INTEGER NOT NULL
+);
+CREATE TRIGGER IF NOT EXISTS helper_time_or_place_changed AFTER UPDATE OF time_revision,status ON meetings
+ WHEN NEW.time_revision<>OLD.time_revision OR NEW.status='confirmed'
+ BEGIN DELETE FROM place_helpers WHERE meeting_id=NEW.id; END;
+CREATE TRIGGER IF NOT EXISTS helper_origin_insert AFTER INSERT ON helper_origins BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=NEW.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=NEW.meeting_id;
+END;
+CREATE TRIGGER IF NOT EXISTS helper_origin_update AFTER UPDATE ON helper_origins BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=NEW.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=NEW.meeting_id;
+END;
+CREATE TRIGGER IF NOT EXISTS helper_origin_delete AFTER DELETE ON helper_origins BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=OLD.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=OLD.meeting_id;
+END;
+CREATE TRIGGER IF NOT EXISTS helper_member_insert AFTER INSERT ON meeting_members BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=NEW.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=NEW.meeting_id;
+END;
+CREATE TRIGGER IF NOT EXISTS helper_member_delete AFTER DELETE ON meeting_members BEGIN
+ UPDATE place_helpers SET revision=revision+1 WHERE meeting_id=OLD.meeting_id;
+ DELETE FROM helper_results WHERE meeting_id=OLD.meeting_id;
+END;
+
+PRAGMA user_version=6;

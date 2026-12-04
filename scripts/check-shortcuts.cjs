@@ -186,7 +186,7 @@ let browser;
       .textContent(),
     "figma.com",
   );
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p.getByRole("button", { name: "Add shortcut", exact: true }).click();
   await p.locator("#link-form").waitFor();
   assert.equal(await p.locator("#link-form [name=kind]").count(), 0);

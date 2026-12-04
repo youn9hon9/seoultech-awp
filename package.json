@@ -11,6 +11,7 @@
     "test:invalid-login": "node --test --test-name-pattern=\"필수 보안 1\" tests/moa.test.js",
     "test:ownership": "node --test --test-name-pattern=\"필수 보안 2\" tests/moa.test.js",
     "test:logout": "node --test --test-name-pattern=\"필수 보안 3\" tests/moa.test.js",
+    "test:place-helper": "node scripts/check-place-helper.cjs",
     "test:google-login": "node scripts/check-google-login.cjs",
     "test:browser": "node scripts/check-browser.cjs",
     "test:qa": "node scripts/check-customer-qa.cjs",

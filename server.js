@@ -20,6 +20,7 @@ const sessionStore = new session.MemoryStore();
 app.locals.sessionStore = sessionStore;
 app.locals.demoSessions = require("./lib/demo-sessions")({
   onEnd(entry) {
+    require("./lib/helper-memory").forget(entry.db);
     for (const id of entry.sessionIds) sessionStore.destroy(id, () => {});
   },
 });
@@ -89,7 +90,7 @@ app.get("/app-config.js", (req, res) => {
   res.type("application/javascript");
   res.setHeader("Cache-Control", "no-store");
   res.send(
-    `window.APP_CONFIG = Object.freeze({ googleOauthClientId: ${JSON.stringify(process.env.GOOGLE_OAUTH_CLIENT_ID || "")} });`,
+    `window.APP_CONFIG = Object.freeze({ googleOauthClientId: ${JSON.stringify(process.env.GOOGLE_OAUTH_CLIENT_ID || "")}, googleMapsBrowserKey: ${JSON.stringify(process.env.GOOGLE_MAPS_BROWSER_API_KEY || "")}, googleMapId: ${JSON.stringify(process.env.GOOGLE_MAP_ID || "DEMO_MAP_ID")} });`,
   );
 });
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));

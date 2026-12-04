@@ -12,3 +12,6 @@ playwright-report/
 
 # Keep obsolete project archives out of the submission repository.
 docs/archive/
+
+# Instructor-provided course materials stay local and out of Git.
+docs/course/

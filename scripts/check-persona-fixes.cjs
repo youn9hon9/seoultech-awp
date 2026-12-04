@@ -110,7 +110,7 @@ let browser;
   const draft = "새 장소 <b>초안</b>";
   await p.locator("#final-edit-form [name=name]").fill(draft);
   await p
-    .getByRole("button", { name: "현황판에서 시간 변경", exact: true })
+    .getByRole("button", { name: "확정 시간 변경", exact: true })
     .click();
   await p.locator(".result-grid").waitFor();
   const m = await api(host, "/meetings/4");
@@ -217,22 +217,20 @@ let browser;
     await mp.locator('[data-date="2026-12-08"]').getAttribute("aria-pressed"),
     "true",
   );
-  const disclosure = await mp
-      .locator(".availability-sharing-note")
-      .boundingBox(),
-    submit = await mp.locator("[data-action=submit-slots]").boundingBox();
-  assert.ok(
-    disclosure.y >= 0 &&
-      disclosure.y + disclosure.height <= submit.y &&
-      submit.y + submit.height <= 844,
-  );
+  const noteBeforeGrid = await mp.evaluate(() => {
+    const note = document.querySelector(".availability-sharing-note");
+    const grid = document.querySelector(".availability-wrap");
+    return !!(note && grid && (note.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING));
+  });
+  assert.ok(noteBeforeGrid);
+  const submit = await mp.locator("[data-action=submit-slots]").boundingBox();
+  assert.ok(submit.y + submit.height <= 844);
   await mp.screenshot({
     path: "/tmp/moa-persona-fixed-sticky-date.png",
     fullPage: false,
   });
   await mp.evaluate(() => scrollTo(0, 0));
   await mp.locator(".preset-options summary").tap();
-  await mp.locator("#copy-preset").selectOption("1");
   await mp.locator("[data-action=copy-preset]").tap();
   await mp.locator("dialog button[type=submit]").tap();
   await mp
@@ -259,7 +257,7 @@ let browser;
   await mp
     .getByRole("heading", { name: "시간 응답을 제출했습니다", exact: true })
     .waitFor();
-  await mp.locator("[data-action=language]").tap();
+  await require("./helpers/language.cjs")(mp);
   await mp
     .getByRole("heading", { name: "Availability submitted", exact: true })
     .waitFor();

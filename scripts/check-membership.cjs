@@ -112,7 +112,7 @@ let browser;
     path: "/tmp/moa-membership-preview-ko.png",
     fullPage: true,
   });
-  await gp.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(gp);
   await gp
     .getByRole("button", { name: "Join group and meeting", exact: true })
     .waitFor();
@@ -128,7 +128,7 @@ let browser;
     .click();
   await gp.locator(".meeting-overview").waitFor();
   assert.equal((await api(g, "/workspace")).projects.length, 1);
-  await gp.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(gp);
   await gp.goto(base + `/#group/${group.id}`);
   await gp.locator(".group-workspace").waitFor();
   assert.equal(
@@ -138,7 +138,7 @@ let browser;
   await gp.locator("[data-action=leave]").click();
   await gp
     .locator("dialog")
-    .getByText(/그룹과 이 그룹의 모든 약속에서 나갑니다/)
+    .getByText(/그룹과 모든 약속에서 나갑니다/)
     .waitFor();
   await gp.locator("dialog button[type=submit]").click();
   await gp.getByRole("heading", { name: "첫 그룹을 만들어 보세요" }).waitFor();
@@ -152,7 +152,7 @@ let browser;
   await hp.locator(`[data-action=remove-member][data-user="${uid}"]`).click();
   await hp
     .locator("dialog")
-    .getByText(/그룹과 이 그룹의 모든 약속에서 내보냅니다/)
+    .getByText(/그룹과 모든 약속에서 내보냅니다/)
     .waitFor();
   await hp.locator("dialog button[type=submit]").click();
   await hp
@@ -192,7 +192,7 @@ let browser;
   await gp.locator("[data-action=leave]").click();
   await gp
     .locator("dialog")
-    .getByText(/그룹 멤버 자격과 다른 약속 참여는 유지/)
+    .getByText(/그룹 멤버 자격은 유지/)
     .waitFor();
   await gp.locator("dialog button[type=submit]").click();
   await gp.locator(".group-directory").waitFor();

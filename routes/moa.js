@@ -12,6 +12,12 @@ const {
 } = require("../lib/validation");
 const { purge } = require("../lib/lifecycle")(db);
 const router = express.Router();
+router.use((req,res,next)=>{
+  const connection=db.current;
+  require("../lib/helper-memory").reconcile(connection);
+  res.on("finish",()=>require("../lib/helper-memory").reconcile(connection));
+  next();
+});
 router.get("/invites/:token/summary", (req, res) => {
   res.set("Cache-Control", "no-store");
   purge();
@@ -174,12 +180,8 @@ function joinMeeting(id, uid, confirmGroupJoin = false) {
     )
   )
     return;
-  if (m.status === "confirmed")
-    fail(
-      409,
-      "확정된 약속에는 새로 참여할 수 없습니다.",
-      "New participants cannot join a confirmed meeting.",
-    );
+  if (m.status !== "collecting")
+    fail(409, "시간 확정 후에는 참여 인원을 바꿀 수 없습니다.", "Participants cannot change after the time is set.");
   if (excluded("meeting", id, uid) || excluded("project", m.project_id, uid))
     fail(
       403,
@@ -252,7 +254,10 @@ router.get("/projects/:id", (req, res) => {
           )
         : [],
     meetings: all(
-      "SELECT m.id,m.name,m.status,m.host_id,m.confirmed_date,m.confirmed_start,m.confirmed_end,m.place_name,m.expires_at,EXISTS(SELECT 1 FROM meeting_members mm WHERE mm.meeting_id=m.id AND mm.user_id=?) joined FROM meetings m WHERE m.project_id=? ORDER BY m.id DESC",
+      "SELECT m.id,m.name,m.status,m.host_id,m.confirmed_date,m.confirmed_start,m.confirmed_end,m.place_name,m.expires_at,(SELECT count(*) FROM meeting_members mm WHERE mm.meeting_id=m.id) member_count,(SELECT count(*) FROM responses r WHERE r.meeting_id=m.id) response_count,(SELECT count(*) FROM helper_origins ho WHERE ho.meeting_id=m.id) helper_origin_count,EXISTS(SELECT 1 FROM meeting_members mm WHERE mm.meeting_id=m.id AND mm.user_id=?) joined,EXISTS(SELECT 1 FROM responses r WHERE r.meeting_id=m.id AND r.user_id=?) my_response_submitted,(EXISTS(SELECT 1 FROM departure_regions d WHERE d.meeting_id=m.id AND d.user_id=?) OR EXISTS(SELECT 1 FROM helper_origins ho WHERE ho.meeting_id=m.id AND ho.user_id=?)) my_origin_submitted,EXISTS(SELECT 1 FROM place_helpers ph WHERE ph.meeting_id=m.id) place_helper_active FROM meetings m WHERE m.project_id=? ORDER BY m.id DESC",
+      req.session.userId,
+      req.session.userId,
+      req.session.userId,
       req.session.userId,
       p.id,
     ),
@@ -278,6 +283,16 @@ router.delete("/projects/:id", (req, res) => {
 router.post("/projects/:id/meetings", (req, res) => {
   const p = project(req.params.id, req.session.userId);
   const input = meetingInput(req.body);
+  const requested = req.body.member_ids;
+  if (requested !== undefined && (!Array.isArray(requested) || requested.length > 100))
+    fail(400, "참여자를 다시 선택하세요.", "Select participants again.");
+  const memberIds = new Set([req.session.userId]);
+  for (const value of requested || []) {
+    const memberId = int(value, 1, Number.MAX_SAFE_INTEGER);
+    if (!get("SELECT 1 FROM project_members WHERE project_id=? AND user_id=?", p.id, memberId))
+      fail(400, "그룹에 속한 참여자만 선택할 수 있습니다.", "Choose members of this group only.");
+    memberIds.add(memberId);
+  }
   const id = db.transaction(() => {
     const id = Number(
       run(
@@ -287,7 +302,7 @@ router.post("/projects/:id/meetings", (req, res) => {
         ...input,
       ).lastInsertRowid,
     );
-    run("INSERT INTO meeting_members VALUES (?,?)", id, req.session.userId);
+    for (const memberId of memberIds) run("INSERT INTO meeting_members VALUES (?,?)", id, memberId);
     event(id, "created");
     return id;
   })();
@@ -310,10 +325,12 @@ router.get("/meetings/:id", (req, res) => {
     );
   res.json({
     ...m,
+    place_helper_active: !!get("SELECT 1 FROM place_helpers WHERE meeting_id=?",m.id),
+    helper_origin_submitted: !!get("SELECT 1 FROM helper_origins WHERE meeting_id=? AND user_id=?",m.id,uid),
     project_access: !!pm,
     project_owner_id: pm?.owner_id,
     members: all(
-      "SELECT u.id,u.name,EXISTS(SELECT 1 FROM responses r WHERE r.meeting_id=mm.meeting_id AND r.user_id=u.id) responded,EXISTS(SELECT 1 FROM departure_regions d WHERE d.meeting_id=mm.meeting_id AND d.user_id=u.id) origin_submitted FROM meeting_members mm JOIN users u ON u.id=mm.user_id WHERE mm.meeting_id=?",
+      "SELECT u.id,u.name,EXISTS(SELECT 1 FROM responses r WHERE r.meeting_id=mm.meeting_id AND r.user_id=u.id) responded,(EXISTS(SELECT 1 FROM departure_regions d WHERE d.meeting_id=mm.meeting_id AND d.user_id=u.id) OR EXISTS(SELECT 1 FROM helper_origins h WHERE h.meeting_id=mm.meeting_id AND h.user_id=u.id)) origin_submitted FROM meeting_members mm JOIN users u ON u.id=mm.user_id WHERE mm.meeting_id=?",
       m.id,
     ),
     excluded:
@@ -722,10 +739,16 @@ router.post("/invites/join", (req, res) => {
   })();
   res.json(result);
 });
+function resetForMembershipChange(id) {
+  run("DELETE FROM responses WHERE meeting_id=?", id);
+  run("DELETE FROM departure_regions WHERE meeting_id=?", id);
+  run("UPDATE meetings SET status='collecting',confirmed_date=NULL,confirmed_start=NULL,confirmed_end=NULL,time_revision=time_revision+1,place_name='',place_region='',place_description='',place_url='',place_is_example=0 WHERE id=?", id);
+  event(id, "reopened");
+}
 for (const scope of ["project", "meeting"]) {
   const table = scope === "project" ? "projects" : "meetings",
     prefix = `/${table}/:id`;
-  function remove(id, uid, kick) {
+  function remove(id, uid, kick, resetTime = false) {
     const r = scopeAccess(scope, id, uid);
     if ((scope === "project" ? r.owner_id : r.host_id) === uid)
       fail(
@@ -733,6 +756,13 @@ for (const scope of ["project", "meeting"]) {
         "방장을 다른 참여자에게 넘긴 후 탈퇴하세요.",
         "Transfer hosting to another participant before leaving.",
       );
+    const affected = scope === "project"
+      ? all("SELECT m.id,m.status FROM meetings m JOIN meeting_members mm ON mm.meeting_id=m.id WHERE m.project_id=? AND mm.user_id=?", id, uid)
+      : [{id: r.id, status: r.status}];
+    const resetIds = affected.filter((m) => m.status !== "collecting").map((m) => m.id);
+    if (resetIds.length && resetTime !== true)
+      fail(409, "인원이 바뀌면 확정 시간·장소와 모든 응답을 지우고 시간을 다시 조율해야 합니다.", "Changing participants clears the set time, place and all responses. Confirm restarting time coordination.");
+    for (const meetingId of resetIds) resetForMembershipChange(meetingId);
     if (
       scope === "project" &&
       get("SELECT 1 FROM meetings WHERE project_id=? AND host_id=?", id, uid)
@@ -796,13 +826,13 @@ for (const scope of ["project", "meeting"]) {
     res.json({ ok: true });
   });
   router.post(`${prefix}/leave`, (req, res) => {
-    db.transaction(() => remove(req.params.id, req.session.userId, false))();
+    db.transaction(() => remove(req.params.id, req.session.userId, false, req.body.reset_time === true))();
     res.json({ ok: true });
   });
   router.delete(`${prefix}/members/:userId`, (req, res) => {
     scopeAccess(scope, req.params.id, req.session.userId, true);
     const uid = int(Number(req.params.userId), 1, Number.MAX_SAFE_INTEGER);
-    db.transaction(() => remove(req.params.id, uid, true))();
+    db.transaction(() => remove(req.params.id, uid, true, req.body.reset_time === true))();
     res.json({ ok: true });
   });
   router.post(`${prefix}/members/:userId/restore`, (req, res) => {
@@ -1060,4 +1090,5 @@ router.put("/meetings/:id/origin", (req, res) => {
   );
   res.json({ ok: true });
 });
+router.use(require("./place-helper")({ meeting }));
 module.exports = router;

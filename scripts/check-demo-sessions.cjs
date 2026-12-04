@@ -61,12 +61,94 @@ let browser;
     await page.locator("[data-action=demo-login]").click();
     await page.locator(".demo-session-note").waitFor();
   };
+  // The utility opens a choice, rather than changing the language immediately.
+  await p.goto(base);
+  const languageButton = p.getByRole("button", {
+    name: "Language",
+    exact: true,
+  });
+  await languageButton.waitFor();
+  assert.equal(
+    await languageButton.locator("img").getAttribute("src"),
+    "/images/globe.svg",
+  );
+  assert.equal(
+    await languageButton.evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  );
+  await languageButton.focus();
+  await p.keyboard.press("Enter");
+  await p.locator(".language-menu[open]").waitFor();
+  assert.equal(await p.locator("html").getAttribute("lang"), "ko");
+  assert.equal(
+    await p.locator("[data-language=ko]").getAttribute("aria-pressed"),
+    "true",
+  );
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".language-menu[open]").count(), 0);
+  assert.equal(
+    await languageButton.evaluate((el) => el === document.activeElement),
+    true,
+  );
+  await languageButton.click();
+  await p.locator("h1").click();
+  assert.equal(await p.locator(".language-menu[open]").count(), 0);
+  await p.locator("[data-action=auth-switch]").click();
+  await p.locator("[name=name]").fill("입력 유지 확인");
+  await p.locator("[name=email]").fill("language@example.test");
+  await require("./helpers/language.cjs")(p, "en");
+  await p
+    .getByRole("heading", { name: "Create an account", exact: true })
+    .waitFor();
+  assert.equal(await p.locator("[name=name]").inputValue(), "입력 유지 확인");
+  assert.equal(
+    await p.locator("[name=email]").inputValue(),
+    "language@example.test",
+  );
+  await p.reload();
+  await p.getByRole("button", { name: "Language", exact: true }).waitFor();
+  assert.equal(await p.locator("html").getAttribute("lang"), "en");
+  for (const width of [320, 390]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.locator("[data-action=language]").click();
+    const box = await p.locator(".language-options").boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    await p.keyboard.press("Escape");
+  }
+  await require("./helpers/language.cjs")(p, "ko");
+  await p.setViewportSize({ width: 1440, height: 1000 });
   await start(p);
   await start(q);
   const initial = await workspace(a),
     other = await workspace(b);
-  assert.equal(initial.meetings.length, 10);
-  assert.match(await p.locator("#account-menu summary").textContent(), /영홍/);
+  assert.equal(initial.meetings.length, 8);
+  for (const width of [1440, 320]) {
+    await p.setViewportSize({ width, height: 844 });
+    await p.locator("[data-action=language]").click();
+    const option = p.locator("[data-action=set-language][data-language=en]");
+    const box = await option.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width);
+    assert.ok(
+      await option.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return el.contains(
+          document.elementFromPoint(
+            box.x + box.width / 2,
+            box.y + box.height / 2,
+          ),
+        );
+      }),
+      "Language options must not be covered by the page toolbar",
+    );
+    await p.screenshot({ path: `/tmp/moa-language-menu-${width}.png` });
+    await p.keyboard.press("Escape");
+  }
+  await p.setViewportSize({ width: 1440, height: 1000 });
+
+  assert.match(
+    await p.locator("#account-menu summary").textContent(),
+    /데모 사용자/,
+  );
   assert.deepEqual(await p.locator(".history a").allTextContents(), [
     "고급웹프로그래밍 팀플",
     "동아리 운영",
@@ -87,6 +169,26 @@ let browser;
   await p.goto(base + "/#group/2");
   await p.locator(".place-pending").waitFor();
   assert.equal(await p.locator(".place-pending .open-meeting").count(), 2);
+  assert.equal(await p.locator(".active-meetings").count(), 1);
+  assert.ok(await p.locator(".active-meetings").evaluate(el => el.compareDocumentPosition(document.querySelector(".upcoming-meetings")) & Node.DOCUMENT_POSITION_FOLLOWING));
+  assert.equal(await p.locator(".place-pending .response-needed").count(), 0);
+  assert.equal(await p.locator(".place-pending .meeting-status").count(), 2);
+  assert.equal(await p.locator(".active-meetings .nearest-label").count(), 0);
+  assert.equal(await p.locator(".place-pending .meeting-status").first().textContent(), "장소 조율 중");
+  assert.equal(await p.locator(".upcoming-meetings .empty").textContent(), "다가오는 약속 없음");
+  assert.equal(await p.locator(".upcoming-meetings .mini-calendar").count(), 1);
+  assert.equal(await p.locator(".timezone-note").count(), 0);
+  await p.goto(base + "/#group/1");
+  await p.locator(".time-pending").waitFor();
+  assert.equal(await p.locator(".time-pending .meeting-list-row progress").count(), 1);
+  assert.equal(await p.locator(".time-pending .meeting-response-mini small").count(), 1);
+  assert.equal(await p.locator(".time-pending .meeting-status").count(), 1);
+  assert.ok(await p.locator(".time-pending .response-needed").count());
+  assert.equal(await p.locator(".upcoming-meetings .meeting-list-row").count(), 1);
+  assert.equal(await p.locator(".next-meeting .meeting-status").count(), 0);
+  assert.equal(await p.locator(".next-meeting .nearest-label").count(), 1);
+  await p.goto(base + "/#group/2");
+  await p.locator(".place-pending").waitFor();
   await p.goto(base + "/#meeting/12/results");
   await p.locator(".result-grid").waitFor();
   assert.equal(await p.locator("#time-decision-form").count(), 0);
@@ -122,7 +224,7 @@ let browser;
     .getByRole("heading", { name: "고급웹프로그래밍 팀플", exact: true })
     .waitFor();
   const meeting = initial.meetings.find(
-    (m) => m.name === "UI 검토 · 응답 모으는 중",
+    (m) => m.name === "주제 선정 회의",
   );
   await p.goto(base + `/#meeting/${meeting.id}/availability`);
   await p.locator("[data-slot]").first().click();
@@ -161,7 +263,7 @@ let browser;
     fresh.projects.find((g) => g.id === 1).name,
     "고급웹프로그래밍 팀플",
   );
-  assert.equal(fresh.meetings.length, 10);
+  assert.equal(fresh.meetings.length, 8);
   // Normal users live in a separate persistent DB, even with the same numeric ID.
   assert.equal(
     (
@@ -210,7 +312,7 @@ let browser;
     );
   }
   await p.screenshot({ path: "/tmp/moa-visitor-desktop.png", fullPage: true });
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p
     .locator(".demo-session-note")
     .filter({ hasText: "Temporary demo" })
@@ -233,7 +335,7 @@ let browser;
   await q.reload();
   await q.locator("[data-action=demo-login]").waitFor();
   await start(p);
-  assert.equal((await workspace(a)).meetings.length, 10);
+  assert.equal((await workspace(a)).meetings.length, 8);
   assert.deepEqual(errors, []);
   console.log(
     "PASS visitor isolation, UI edits + refresh + shared-cookie tab, per-demo drafts, End demo + clean restart, expiry, normal account persistence, KO/EN, 320/390/1440px, no JS errors",

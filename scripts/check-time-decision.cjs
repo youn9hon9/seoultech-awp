@@ -71,7 +71,7 @@ let browser;
     `/projects/${group.id}/meetings`,
     "POST",
     {
-      name: "제목 옆 초대와 현황판 시간 결정",
+      name: "현황판 시간 결정",
       start_date: "2026-12-07",
       end_date: "2026-12-08",
       day_start: 540,
@@ -83,10 +83,7 @@ let browser;
   await p.locator("#time-decision-form").waitFor();
   assert.equal(await p.locator(".step-nav button").count(), 3);
   assert.equal(await p.locator(".topbar [data-action=invite]").count(), 0);
-  assert.equal(
-    await p.locator(".resource-title [data-action=invite]").count(),
-    1,
-  );
+  assert.equal(await p.locator(".resource-title [data-action=invite]").count(), 0);
   assert.equal(await p.locator("input[type=date],input[type=time]").count(), 0);
   assert.equal(
     await p.locator("#time-decision-form button[type=submit]").isDisabled(),
@@ -129,6 +126,9 @@ let browser;
   );
   // Confirmed time edits use the same grid and preserve the chosen place.
   await p.goto(base + `/#meeting/${m.id}/results`);
+  await p.locator(".results-after-decision").waitFor();
+  assert.equal(await p.locator(".result-grid").count(), 0);
+  await p.locator("[data-action=edit-time]").click();
   await p.locator("#time-decision-form").waitFor();
   await p.locator('[data-result="2026-12-07|660"]').click();
   await p.locator('[data-result="2026-12-07|630"]').click();
@@ -156,6 +156,13 @@ let browser;
     },
     201,
   );
+  const member = await browser.newContext();
+  await api(member, "/login", "POST", {
+    email: "member1@moa.local",
+    password: "MoaDemo2026!",
+  });
+  const invitation = await api(host, "/invites", "POST", { scope: "meeting", id: n.id }, 201);
+  await api(member, "/invites/join", "POST", { token: invitation.token, confirm_group_join: true });
   await p.goto(base + `/#meeting/${n.id}/results`);
   await p.locator("#time-decision-form").waitFor();
   await p.mouse.move(0, 0);
@@ -164,11 +171,11 @@ let browser;
   await p.locator('[data-result="2026-12-07|540"]').focus();
   await p.keyboard.press("Enter");
   assert.match(await p.locator("#time-selection").textContent(), /09:00–10:00/);
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p.getByRole("heading", { name: "Availability", exact: true }).waitFor();
   assert.match(await p.locator("#time-selection").textContent(), /09:00–10:00/);
   assert.equal(await p.locator(".time-chosen").count(), 2);
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p.getByRole("heading", { name: "시간 현황", exact: true }).waitFor();
   const mobile = await browser.newContext({
       viewport: { width: 320, height: 760 },
@@ -220,43 +227,24 @@ let browser;
     path: "/tmp/moa-time-decision-mobile-viewport.png",
     fullPage: false,
   });
-  for (const hash of [`#group/${group.id}`, `#meeting/${n.id}/overview`]) {
-    await mp.goto(base + "/" + hash);
-    const invite = mp.locator(".resource-title [data-action=invite]");
-    await invite.waitFor();
-    assert.equal(await invite.locator("span").isVisible(), false);
-    assert.ok((await invite.boundingBox()).width >= 44);
-    assert.ok(
-      await mp.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    );
-    await invite.tap();
-    await mp.locator("dialog[open]").waitFor();
-    await mp.locator("dialog [data-action=close]").click();
-  }
+  await mp.goto(base + `/#group/${group.id}`);
+  const invite = mp.locator(".resource-title [data-action=invite]");
+  await invite.waitFor();
+  assert.equal(await invite.locator("span").isVisible(), false);
+  assert.ok((await invite.boundingBox()).width >= 44);
+  await invite.tap();
+  await mp.locator("dialog[open]").waitFor();
+  await mp.locator("dialog [data-action=close]").click();
+  await mp.goto(base + `/#meeting/${n.id}/overview`);
+  await mp.locator(".meeting-overview").waitFor();
+  assert.equal(await mp.locator(".resource-title [data-action=invite]").count(), 0);
+  assert.ok(await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   // Other participants may inspect names but cannot select or submit a meeting time.
-  const member = await browser.newContext();
-  await api(member, "/login", "POST", {
-    email: "member1@moa.local",
-    password: "MoaDemo2026!",
-  });
-  const invitation = await api(
-    host,
-    "/invites",
-    "POST",
-    { scope: "meeting", id: n.id },
-    201,
-  );
-  await api(member, "/invites/join", "POST", {
-    token: invitation.token,
-    confirm_group_join: true,
-  });
   const vp = await member.newPage();
   await vp.goto(base + `/#meeting/${n.id}/results`);
-  await vp.locator(".result-grid").waitFor();
-  assert.equal(await vp.locator("#time-decision-form").count(), 0);
-  assert.equal(await vp.locator("[data-result][aria-pressed]").count(), 0);
+  await vp.locator(".results-after-decision").waitFor();
+  assert.equal(await vp.locator(".result-grid, #time-decision-form").count(), 0);
+  assert.equal(await vp.locator("[data-action=edit-time]").count(), 0);
   await api(
     member,
     `/meetings/${n.id}/confirm-time`,

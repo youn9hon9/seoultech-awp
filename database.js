@@ -14,6 +14,9 @@ require("./lib/migrate")(
   dbPath,
 );
 
+// Clear legacy helper payloads; precise departures are now memory-only.
+db.exec("DELETE FROM helper_origins; DELETE FROM helper_results;");
+
 // Existing repositories resolve the connection at call time. AsyncLocalStorage
 // carries the visitor connection through async handlers without changing global state.
 const { AsyncLocalStorage } = require("node:async_hooks");
@@ -23,6 +26,7 @@ module.exports = new Proxy(db, {
     if (key === "withConnection")
       return (connection, fn) => connections.run(connection, fn);
     if (key === "persistent") return base;
+    if (key === "current") return connections.getStore() || base;
     const current = connections.getStore() || base;
     const value = current[key];
     return typeof value === "function" ? value.bind(current) : value;

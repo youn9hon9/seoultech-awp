@@ -1,0 +1,46 @@
+{
+  "checked": "2026-12-04",
+  "source": "Google Places API; public venues, fictional participant departures",
+  "venue": {
+    "id": "ChIJWy9o5ZOYfDURLjjAsCo_EZc",
+    "name": "독수리다방",
+    "address": "서울특별시 서대문구 명물길 36 8 층",
+    "latitude": 37.5587606,
+    "longitude": 126.9372411,
+    "url": "https://maps.google.com/?cid=10885551226917763118&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+  },
+  "origins": [
+    {
+      "id": "ChIJkwnw5nCZfDUR34Yecz2HzhQ",
+      "name": "마포중앙도서관",
+      "address": "서울특별시 마포구 성산로 128",
+      "latitude": 37.5638765,
+      "longitude": 126.90799600000001,
+      "url": "https://maps.google.com/?cid=1499284423955089119&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+    },
+    {
+      "id": "ChIJOWeCimaYfDURz2bbntJbFOk",
+      "name": "서대문구청",
+      "address": "서울특별시 서대문구 연희로 248",
+      "latitude": 37.5792607,
+      "longitude": 126.93649459999999,
+      "url": "https://maps.google.com/?cid=16795149870537860815&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+    },
+    {
+      "id": "ChIJaS2QWYSYfDURDdj5UDhrU_I",
+      "name": "이화여자대학교",
+      "address": "서울특별시 서대문구 이화여대길 52",
+      "latitude": 37.5618588,
+      "longitude": 126.94683389999999,
+      "url": "https://maps.google.com/?cid=17461418069866436621&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+    }
+  ],
+  "hub": {
+    "id": "ChIJ0RGmEpCYfDURAziCwM4_WcU",
+    "name": "신촌",
+    "address": "서울특별시 신촌동",
+    "latitude": 37.559771,
+    "longitude": 126.94236699999999,
+    "url": "https://maps.google.com/?cid=14220467455624624131&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+  }
+}

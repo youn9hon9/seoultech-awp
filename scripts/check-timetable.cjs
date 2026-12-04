@@ -80,6 +80,10 @@ const assert = require("node:assert/strict");
     await p.locator(".login form button[type=submit]").click();
     await p.locator("#account-menu").waitFor();
     await goto("#presets", ".schedule-week");
+    assert.equal(await p.locator(".timetable-heading h1").innerText(), "내 시간표");
+    assert.equal(await p.locator(".timetable-heading button").count(), 0);
+    assert.equal(await p.locator(".timetable-toolbar [data-action=add-entry]").count(), 1);
+    assert.equal(await p.locator("#preset-select, .timetable-options").count(), 0);
     assert.equal(await p.locator(".week-column").count(), 5);
     assert.equal(await p.locator("#entry-form").count(), 0);
     assert.equal(await p.locator(".schedule-week").isVisible(), true);
@@ -286,6 +290,7 @@ const assert = require("node:assert/strict");
       place = ws.meetings.find((m) => m.status === "origins"),
       final = ws.meetings.find((m) => m.status === "confirmed");
     await goto(`#meeting/${pending.id}/overview`, ".meeting-overview");
+    await p.waitForFunction((name) => document.querySelector(".overview-heading h1")?.textContent?.includes(name), pending.name);
     assert.equal(
       await p.locator(".next-action").getAttribute("data-tab"),
       "availability",
@@ -310,6 +315,7 @@ const assert = require("node:assert/strict");
       fullPage: true,
     });
     await goto(`#meeting/${answered.id}/overview`, ".meeting-overview");
+    await p.waitForFunction((name) => document.querySelector(".overview-heading h1")?.textContent?.includes(name), answered.name);
     assert.equal(
       await p.locator(".next-action").getAttribute("data-tab"),
       "results",
@@ -361,9 +367,9 @@ const assert = require("node:assert/strict");
       );
     }
     await goto("#presets", ".schedule-week");
-    await p.getByRole("button", { name: "English", exact: true }).click();
+    await require("./helpers/language.cjs")(p, "en");
     await p
-      .getByRole("heading", { name: "My semester schedule", exact: true })
+      .getByRole("heading", { name: "My schedule", exact: true })
       .waitFor();
     assert.match(
       await p.locator(".week-event").first().innerText(),

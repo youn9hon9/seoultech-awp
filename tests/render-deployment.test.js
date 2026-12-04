@@ -133,7 +133,7 @@ test(
       response = await request("/api/demo/start", { method: "POST", body: {} });
       assert.equal(response.status, 201);
       const demoCookie = response.headers.get("set-cookie").split(";")[0];
-      assert.equal((await response.json()).user.name, "영홍");
+      assert.equal((await response.json()).user.name, "데모 사용자");
       response = await request("/api/workspace", { cookie: demoCookie });
       const demo = await response.json();
       assert.equal(demo.projects.length, 5);

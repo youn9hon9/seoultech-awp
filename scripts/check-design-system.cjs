@@ -20,6 +20,7 @@ const child = spawn(
       DB_PATH: path.join(tmp, "test.db"),
       SESSION_SECRET: "sharing-regression-test-secret-32-characters",
       NODE_ENV: "test",
+      GOOGLE_OAUTH_CLIENT_ID: "",
     },
   },
 );
@@ -60,8 +61,8 @@ let browser;
   await p.locator(".group-workspace").waitFor();
 
   const w = await (await context.request.get(base + "/api/workspace")).json();
-  const m = w.meetings.find((x) => x.name === "UI 검토 · 응답 모으는 중");
-  const ready = w.meetings.find((x) => x.name === "코드 리뷰 · 장소 정하기");
+  const m = w.meetings.find((x) => x.name === "UI 검토");
+  const ready = w.meetings.find((x) => x.name === "코드 리뷰");
   const final = w.meetings.find((x) => x.status === "confirmed");
   await p.locator("[data-action=collapse]").click();
   const reopen = await p.locator(".menu-button").boundingBox();
@@ -144,6 +145,42 @@ let browser;
         ),
         route + " overflow " + width,
       );
+      if (route === "groups") {
+        assert.ok(
+          await p.locator(".directory-row").evaluateAll((rows) =>
+            rows.every((row) => {
+              const surface = row
+                .closest(".work-surface")
+                .getBoundingClientRect();
+              const rect = row.getBoundingClientRect();
+              return (
+                rect.left - surface.left >= 16 &&
+                surface.right - rect.right >= 16
+              );
+            }),
+          ),
+          "group rows retain surface padding at " + width,
+        );
+        assert.ok(
+          await p.locator(".group-progress").count(),
+          "group progress is visible",
+        );
+      }
+      if (route === `meeting/${ready.id}/place`) {
+        assert.equal(
+          await p
+            .getByRole("heading", { name: "장소 조율 중", exact: true })
+            .count(),
+          1,
+        );
+        assert.ok(
+          await p
+            .getByText("장소 조율 중", {
+              exact: true,
+            })
+            .count(),
+        );
+      }
       assert.equal(await p.locator("main h1").count(), 1, route + " title");
       assert.equal(
         await p
@@ -178,6 +215,7 @@ let browser;
           "group-members/1",
           "presets",
           `meeting/${m.id}/overview`,
+          `meeting/${ready.id}/place`,
         ].includes(route)
       ) {
         if (route === "presets")
@@ -238,7 +276,7 @@ let browser;
     await p.locator(".preset-options summary").textContent(),
     /내 일정 시간 제외하기/,
   );
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p.goto(base + "/#group-members/1");
   await p.getByRole("heading", { name: "Participants", exact: true }).waitFor();
   for (const width of [320, 1440]) {

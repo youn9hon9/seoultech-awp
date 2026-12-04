@@ -34,7 +34,7 @@ test("데모 쇼케이스: 기존 데이터 보존, 상태·역할·일정 예�
           `${t}/${row.id} must survive`,
         );
     const mixed = db
-      .prepare("SELECT * FROM meetings WHERE name='UI 검토 · 응답 모으는 중'")
+      .prepare("SELECT * FROM meetings WHERE name='UI 검토'")
       .get();
     assert.equal(
       db

@@ -46,7 +46,7 @@ Blueprint 서비스 이름은 `seoultech-awp`로 지정한다. 기존 `moa-previ
 ## 실제 배포 후 확인
 
 - 일반 창에서 회원가입 → 로그인 → 그룹 생성 → 새로고침 → 로그아웃 후 비공개 접근 차단.
-- 시크릿 창에서 ‘데모 둘러보기’ → 영홍과 5개 시연 그룹 확인 → 새로고침 유지 → 체험 종료.
+- 시크릿 창에서 ‘데모 둘러보기’ → 데모 사용자과 5개 시연 그룹 확인 → 새로고침 유지 → 체험 종료.
 - 일반 계정의 새 그룹이 데모에 나타나지 않고, 데모 수정이 일반 계정에 반영되지 않는지 확인.
 - 약속 초대 링크와 QR에 실제 HTTPS 배포 주소가 사용되는지 확인.
 - 모바일에서 시간 응답·현황판·장소 확정의 기본 흐름 확인.
@@ -62,7 +62,26 @@ Blueprint 서비스 이름은 `seoultech-awp`로 지정한다. 기존 `moa-previ
 - Google 로그인은 배포 주소를 OAuth 클라이언트의 승인된 JavaScript 원본에 추가하고 `GOOGLE_OAUTH_CLIENT_ID`를 Render 환경변수에 설정한다. 버튼 연결 코드까지 배포해야 화면에 표시된다. Save only로 저장한 환경변수는 다음 배포부터 적용된다.
 - Google 로그인 버튼은 GIS 팝업·JavaScript 콜백 방식이다. 리디렉션 URI와 클라이언트 보안 비밀번호는 이 단계에서 필요 없다. Calendar 접근 권한도 요청하지 않는다.
 - 배포 후 로그인·회원가입 화면의 Google 버튼 → 실제 계정 선택 → 내 그룹 진입 → 새로고침 유지 → 로그아웃을 확인한다. 같은 이메일의 기존 이메일 계정은 병합하지 않으므로 해당 계정은 기존 방식으로 로그인한다. 로컬 자동 검사는 SDK·토큰 검증을 모의 처리하며 실계정 인증 완료를 대신하지 않는다.
-- Calendar 리디렉션 URI는 실제 인증 경로를 구현한 뒤 등록한다. Places·Gemini의 API 활성화·키·비용 설정은 별도 작업이다.
+- Calendar 리디렉션 URI는 실제 인증 경로를 구현한 뒤 등록한다. Places·Gemini의 API 활성화·키·비용 설정은 별도 작업이다. 지도 임베드를 쓰려면 서버용 Maps 키와 별도로 웹사이트·Maps Embed API 제한을 건 `GOOGLE_MAPS_EMBED_API_KEY`를 설정한다.
 - 지속적인 계정 데이터 보존이 필요하면 유료 영속 디스크 또는 외부 DB로 전환한다. 무료 배포에서 저장된 데이터가 나중에 자동 복구되는 것은 아니다.
 
 공식 근거: [웹 서비스](https://render.com/docs/web-services), [무료 서비스 제한](https://render.com/docs/free), [영속 디스크](https://render.com/docs/disks), [Node 버전 지정](https://render.com/docs/node-version), [Blueprint 설정](https://render.com/docs/blueprint-spec).
+
+## 장소 선정 도우미 연결
+
+로컬 `.env`와 Render 서비스 Environment에 아래 값을 설정한다. 키는 Git이나 프런트엔드에 넣지 않는다.
+
+| 환경변수 | 설정 |
+|---|---|
+| `GOOGLE_MAPS_API_KEY` | Places API (New)와 Routes API를 활성화한 서버용 키. 필요한 API로 제한한다. |
+| `GOOGLE_MAPS_BROWSER_API_KEY` | 웹사이트 제한을 설정한 Maps JavaScript API 전용 공개 키. 로컬은 `http://localhost:4173/*`. |
+| `GOOGLE_MAP_ID` | 선택. Advanced Markers 지도 ID, 개발 기본값 `DEMO_MAP_ID`. |
+| `GEMINI_API_KEY` | Google AI Studio의 검색 grounding 사용 가능한 키. |
+| `GEMINI_MODEL` | 선택. 기본 `gemini-3.5-flash-lite`. |
+
+사용량·결제 설정은 각 콘솔에서 확인한다. 핀을 선택하는 지도에는 브라우저 키와 Maps JavaScript API가 필요하다. 서버 키를 브라우저 키로 재사용하지 않는다. 서버 키에 브라우저 도메인 제한만 설정하면 서버 호출이 실패할 수 있다.
+
+배포 후 일반 계정으로 시간 확정 → 도우미 시작 → 대표 지점 → 지역 비교 → 웹검색·출처 → 장소 반영·확정을 확인한다. 데모도 설정된 키로 실제 지도·검색을 사용할 수 있다. 키가 없는 오프라인 예시 모드와 실제 연결 검증은 구분한다. 자동 검사는 임시 DB·모의 외부 응답을 사용하며 실서비스 검증 결과는 QA 기록에서 따로 관리한다.
+
+
+실제 출발 주소는 서버 메모리에만 보관하며 주소의 영속 DB 저장은 제공하지 않는다. 재배포·재시작 때 미완료 조율의 주소를 다시 입력해야 한다. 현재 변경은 로컬 검증용이다. 사용자 요청에 따라 공개 배포는 이 작업에 포함하지 않는다. 장소 프리셋·영속 주소 저장은 향후 보안·동의 정책을 정한 뒤 검토한다.

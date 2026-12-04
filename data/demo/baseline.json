@@ -4,7 +4,7 @@
   "users": [
     {
       "id": 1,
-      "name": "영홍",
+      "name": "데모 사용자",
       "email": "demo@moa.local"
     },
     {
@@ -34,7 +34,7 @@
         "id": 1,
         "owner_id": 1,
         "name": "고급웹프로그래밍 팀플",
-        "description": "01 · 시간 조율 시연 — 영홍이 방장입니다. 내 시간표 불러오기, 응답·미응답·가능 시간 없음 비교, 현황판 구간 선택을 확인하세요.",
+        "description": "01 · 시간 응답과 다가오는 약속 시연 — 주제 선정 회의에 응답하고, 확정된 중간 점검을 확인하세요.",
         "invite_generation": 0,
         "created_at": "2026-12-02 01:51:12"
       },
@@ -42,7 +42,7 @@
         "id": 2,
         "owner_id": 1,
         "name": "동아리 운영",
-        "description": "02 · 장소 조율 시연 — 시간은 이미 정해졌습니다. 영홍이 장소를 입력해 약속을 확정하는 흐름을 확인하세요.",
+        "description": "02 · 장소 조율 시연 — 시간은 이미 정해졌습니다. 데모 사용자가 장소를 입력해 약속을 확정하는 흐름을 확인하세요.",
         "invite_generation": 0,
         "created_at": "2026-12-02 01:51:12"
       },
@@ -50,7 +50,7 @@
         "id": 4,
         "owner_id": 1,
         "name": "디자인 스터디",
-        "description": "03 · 확정·공유 시연 — 영홍이 방장입니다. 확정된 시간과 장소, 공유 내용 복사, 시간·장소 수정, 지난 약속을 확인하세요.",
+        "description": "03 · 확정·공유 시연 — 데모 사용자가 방장입니다. 확정된 시간과 장소, 공유 내용 복사, 시간·장소 수정, 지난 약속을 확인하세요.",
         "invite_generation": 0,
         "created_at": "2026-12-02 11:22:24"
       },
@@ -58,7 +58,7 @@
         "id": 5,
         "owner_id": 3,
         "name": "캡스톤디자인 3조",
-        "description": "04 · 참여자 권한 시연 — 서연이 방장이고 영홍은 참여자입니다. 시간 응답은 가능하지만 최종 시간·장소 결정과 방장 관리는 할 수 없습니다.",
+        "description": "04 · 참여자 권한 시연 — 서연이 방장이고 데모 사용자는 참여자입니다. 시간 응답은 가능하지만 최종 시간·장소 결정과 방장 관리는 할 수 없습니다.",
         "invite_generation": 0,
         "created_at": "2026-12-02 11:22:24"
       },
@@ -66,7 +66,7 @@
         "id": 6,
         "owner_id": 1,
         "name": "토익 스터디",
-        "description": "05 · 처음 시작 시연 — 영홍 혼자 있는 빈 그룹입니다. 첫 약속 만들기, 그룹 초대, 공통 바로가기 등록을 직접 해보세요.",
+        "description": "05 · 처음 시작 시연 — 데모 사용자 혼자 있는 빈 그룹입니다. 첫 약속 만들기, 그룹 초대, 공통 바로가기 등록을 직접 해보세요.",
         "invite_generation": 0,
         "created_at": "2026-12-02 11:22:24"
       }
@@ -189,15 +189,15 @@
         "end_date": "2026-12-13",
         "day_start": 540,
         "day_end": 1260,
-        "status": "collecting",
-        "confirmed_date": null,
-        "confirmed_start": null,
-        "confirmed_end": null,
-        "time_revision": 0,
-        "place_name": "",
-        "place_region": "",
-        "place_description": "",
-        "place_url": "",
+        "status": "confirmed",
+        "confirmed_date": "2026-12-09",
+        "confirmed_start": 1080,
+        "confirmed_end": 1200,
+        "time_revision": 1,
+        "place_name": "독수리다방",
+        "place_region": "서울특별시 서대문구 명물길 36 8 층",
+        "place_description": "시연을 위해 선택한 실제 공개 장소입니다. 예약·방문 예정은 없습니다.",
+        "place_url": "https://www.google.com/maps/search/?api=1&query=37.5587606%2C126.9372411&query_place_id=ChIJWy9o5ZOYfDURLjjAsCo_EZc",
         "place_is_example": 0,
         "invite_generation": 0,
         "created_at": "2026-12-02 01:51:12"
@@ -238,63 +238,19 @@
         "confirmed_start": 1080,
         "confirmed_end": 1200,
         "time_revision": 1,
-        "place_name": "모아 스터디 카페",
-        "place_region": "공릉역 주변",
-        "place_description": "조용한 대화 공간 · 실제 영업 정보가 아닌 데모 예시",
-        "place_url": "",
-        "place_is_example": 1,
+        "place_name": "마포중앙도서관",
+        "place_region": "서울특별시 마포구 성산로 128",
+        "place_description": "시연을 위해 선택한 실제 공개 장소입니다. 예약·방문 예정은 없습니다.",
+        "place_url": "https://www.google.com/maps/search/?api=1&query=37.5638765%2C126.90799600000001&query_place_id=ChIJkwnw5nCZfDUR34Yecz2HzhQ",
+        "place_is_example": 0,
         "invite_generation": 0,
         "created_at": "2026-12-02 01:51:12"
-      },
-      {
-        "id": 7,
-        "project_id": 1,
-        "host_id": 1,
-        "name": "UI 검토 · 응답 모으는 중",
-        "start_date": "2026-12-07",
-        "end_date": "2026-12-09",
-        "day_start": 540,
-        "day_end": 1260,
-        "status": "collecting",
-        "confirmed_date": null,
-        "confirmed_start": null,
-        "confirmed_end": null,
-        "time_revision": 0,
-        "place_name": "",
-        "place_region": "",
-        "place_description": "",
-        "place_url": "",
-        "place_is_example": 0,
-        "invite_generation": 0,
-        "created_at": "2026-12-02 11:22:24"
-      },
-      {
-        "id": 8,
-        "project_id": 1,
-        "host_id": 1,
-        "name": "역할 분담 · 첫 응답 대기",
-        "start_date": "2026-12-08",
-        "end_date": "2026-12-10",
-        "day_start": 540,
-        "day_end": 1260,
-        "status": "collecting",
-        "confirmed_date": null,
-        "confirmed_start": null,
-        "confirmed_end": null,
-        "time_revision": 0,
-        "place_name": "",
-        "place_region": "",
-        "place_description": "",
-        "place_url": "",
-        "place_is_example": 0,
-        "invite_generation": 0,
-        "created_at": "2026-12-02 11:22:24"
       },
       {
         "id": 9,
         "project_id": 2,
         "host_id": 1,
-        "name": "코드 리뷰 · 장소 정하기",
+        "name": "코드 리뷰",
         "start_date": "2026-12-09",
         "end_date": "2026-12-11",
         "day_start": 540,
@@ -326,11 +282,11 @@
         "confirmed_start": 900,
         "confirmed_end": 960,
         "time_revision": 1,
-        "place_name": "교내 스터디룸 (예시)",
-        "place_region": "학교 안에서 만납니다.",
-        "place_description": "화면 확인용 가상 장소입니다. 예약된 장소가 아닙니다.",
-        "place_url": "",
-        "place_is_example": 1,
+        "place_name": "서대문구청",
+        "place_region": "서울특별시 서대문구 연희로 248",
+        "place_description": "시연을 위해 선택한 실제 공개 장소입니다. 예약·방문 예정은 없습니다.",
+        "place_url": "https://www.google.com/maps/search/?api=1&query=37.5792607%2C126.93649459999999&query_place_id=ChIJOWeCimaYfDURz2bbntJbFOk",
+        "place_is_example": 0,
         "invite_generation": 0,
         "created_at": "2026-12-02 11:22:24"
       },
@@ -348,11 +304,11 @@
         "confirmed_start": 900,
         "confirmed_end": 960,
         "time_revision": 1,
-        "place_name": "교내 스터디룸 (예시)",
-        "place_region": "학교 안에서 만납니다.",
-        "place_description": "화면 확인용 가상 장소입니다. 예약된 장소가 아닙니다.",
-        "place_url": "",
-        "place_is_example": 1,
+        "place_name": "이화여자대학교",
+        "place_region": "서울특별시 서대문구 이화여대길 52",
+        "place_description": "시연을 위해 선택한 실제 공개 장소입니다. 예약·방문 예정은 없습니다.",
+        "place_url": "https://www.google.com/maps/search/?api=1&query=37.5618588%2C126.94683389999999&query_place_id=ChIJaS2QWYSYfDURDdj5UDhrU_I",
+        "place_is_example": 0,
         "invite_generation": 0,
         "created_at": "2026-12-02 11:22:24"
       },
@@ -458,46 +414,6 @@
       },
       {
         "meeting_id": 4,
-        "user_id": 5
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 4
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 5
-      },
-      {
-        "meeting_id": 8,
-        "user_id": 1
-      },
-      {
-        "meeting_id": 8,
-        "user_id": 2
-      },
-      {
-        "meeting_id": 8,
-        "user_id": 3
-      },
-      {
-        "meeting_id": 8,
-        "user_id": 4
-      },
-      {
-        "meeting_id": 8,
         "user_id": 5
       },
       {
@@ -770,26 +686,6 @@
         "meeting_id": 4,
         "user_id": 5,
         "submitted_at": "2026-12-02 01:51:12"
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "submitted_at": "2026-12-02 11:22:24"
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "submitted_at": "2026-12-02 11:22:24"
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "submitted_at": "2026-12-02 11:22:24"
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 4,
-        "submitted_at": "2026-12-02 11:22:24"
       },
       {
         "meeting_id": 9,
@@ -2177,384 +2073,6 @@
         "meeting_id": 4,
         "user_id": 5,
         "date": "2026-12-12",
-        "minute": 870
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 600
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-07",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 600
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-08",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 600
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 840
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 1,
-        "date": "2026-12-09",
-        "minute": 870
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-07",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-07",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-07",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-07",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-07",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-08",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 630
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 840
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 2,
-        "date": "2026-12-09",
-        "minute": 870
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-07",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-07",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-07",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-07",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-08",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 660
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 690
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 720
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 750
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 780
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 810
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
-        "minute": 840
-      },
-      {
-        "meeting_id": 7,
-        "user_id": 3,
-        "date": "2026-12-09",
         "minute": 870
       },
       {
@@ -4427,6 +3945,18 @@
         "created_at": "2026-12-02 01:51:12"
       },
       {
+        "id": 18,
+        "meeting_id": 2,
+        "code": "time_confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
+        "id": 19,
+        "meeting_id": 2,
+        "code": "confirmed",
+        "created_at": "2026-12-02 11:22:24"
+      },
+      {
         "id": 3,
         "meeting_id": 3,
         "code": "legacy",
@@ -4437,18 +3967,6 @@
         "meeting_id": 4,
         "code": "legacy",
         "created_at": "2026-12-02 01:51:12"
-      },
-      {
-        "id": 7,
-        "meeting_id": 7,
-        "code": "created",
-        "created_at": "2026-12-02 11:22:24"
-      },
-      {
-        "id": 8,
-        "meeting_id": 8,
-        "code": "created",
-        "created_at": "2026-12-02 11:22:24"
       },
       {
         "id": 9,
@@ -4579,24 +4097,6 @@
         "description": "Notion 첫 화면 · 실제 비공개 문서가 아닙니다."
       },
       {
-        "id": 10,
-        "project_id": null,
-        "meeting_id": 7,
-        "kind": "docs.google.com",
-        "title": "이번 약속 자료",
-        "url": "https://docs.google.com/",
-        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
-      },
-      {
-        "id": 11,
-        "project_id": null,
-        "meeting_id": 8,
-        "kind": "docs.google.com",
-        "title": "이번 약속 자료",
-        "url": "https://docs.google.com/",
-        "description": "Google 문서 첫 화면 · 해당 약속에서만 보이는 예시 링크"
-      },
-      {
         "id": 12,
         "project_id": null,
         "meeting_id": 9,
@@ -4660,5 +4160,6 @@
         "description": "Google 문서 첫 화면 · 참여자도 볼 수 있는 공통 자료"
       }
     ]
-  }
+  },
+  "active_place_helper_meeting_id": 3
 }

@@ -152,7 +152,7 @@ let browser;
     410,
   );
   await p.locator("dialog [data-action=close]").click();
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p
     .getByRole("button", { name: "Create meeting", exact: true })
     .waitFor();

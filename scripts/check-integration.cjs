@@ -95,7 +95,6 @@ let browser;
     visibleSelected: document.querySelectorAll(
       '[data-slot][aria-pressed="true"]',
     ).length,
-    count: document.querySelector("#selection-count").textContent,
     revision: state.meeting.time_revision,
   }));
   assert.deepEqual(draft.selected, []);
@@ -253,10 +252,10 @@ let browser;
   await mp.locator("[data-action=toggle-steps]").click();
   assert.equal(await mp.locator(".step-nav").isVisible(), true);
   await mp.locator("[data-action=toggle-steps]").click();
-  const summary = await mp.locator(".selection-summary").boundingBox();
-  assert.ok(summary.y >= 0 && summary.y + summary.height <= 760);
-  assert.match(await mp.locator("#selection-count").textContent(), /1개/);
-  assert.match(await mp.locator("#draft-status").textContent(), /미제출/);
+  const actions = await mp.locator(".sticky-actions").boundingBox();
+  assert.ok(actions.y >= 0 && actions.y + actions.height <= 760);
+  assert.equal(await mp.locator('[data-slot][aria-pressed="true"]').count(), 1);
+  assert.equal(await mp.locator(".selection-summary").count(), 0);
   assert.ok(
     await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
@@ -292,7 +291,7 @@ let browser;
     path: "/tmp/moa-integrated-mobile-error.png",
     fullPage: false,
   });
-  await mp.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(mp);
   await mp.getByRole("heading", { name: "Availability" }).waitFor();
   assert.ok(!(await mp.locator("main").textContent()).includes("departure"));
   await mp.screenshot({

@@ -322,7 +322,7 @@ let browser;
     place,
   );
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.locator("[data-action=language]").click();
+  await require("./helpers/language.cjs")(p);
   await p
     .getByRole("heading", {
       name: "Edit confirmed place",

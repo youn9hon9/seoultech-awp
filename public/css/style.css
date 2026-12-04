@@ -2117,9 +2117,6 @@ a.meeting-list-row .grow {
 .preset-options[open] {
   padding-bottom: 20px;
 }
-.draft-status:empty {
-  display: none;
-}
 .result .slot-range {
   display: none;
 }
@@ -3205,13 +3202,6 @@ body.menu-open {
   color: var(--muted);
   margin-top: 4px;
 }
-.selection-summary {
-  flex-basis: 100%;
-  width: 100%;
-}
-.selection-summary p {
-  margin: 0;
-}
 .sticky-actions {
   flex-wrap: wrap;
 }
@@ -3250,15 +3240,6 @@ select[aria-invalid="true"] {
   .meeting-toolbar .meeting-top > .row button {
     padding: 6px;
     font-size: 12px;
-  }
-  .selection-summary {
-    line-height: 1.4;
-  }
-  .selection-summary .meta {
-    font-size: 12px;
-  }
-  .selection-summary .draft-status {
-    font-size: 11px;
   }
 }
 
@@ -3596,6 +3577,8 @@ select[aria-invalid="true"] {
 /* Google owns the button rendering; keep its neutral outline and brand mark. */
 .google-auth {
   margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-divider);
 }
 .google-auth-button {
   width: 100%;
@@ -3609,8 +3592,31 @@ select[aria-invalid="true"] {
   display: none;
 }
 .auth-divider {
-  margin: 24px 0;
+  margin: 0 0 16px;
   color: var(--muted);
   font-size: 13px;
   text-align: center;
 }
+
+.place-helper-panel { margin: 20px 0 28px; border-top: 1px solid var(--color-divider); border-bottom: 1px solid var(--color-divider); }
+.place-helper-panel > summary { padding: 18px 0; font-weight: 600; cursor: pointer; }
+#place-helper-content { padding: 4px 0 24px; max-width: 760px; }
+#place-helper-content h3 { font-size: 18px; margin: 16px 0 8px; }
+#place-helper-content form { max-width: 520px; }
+.helper-origin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.helper-origin span { color: var(--muted); }
+.helper-response-count { margin-top: 24px; font-weight: 600; }
+.helper-step { border-top: 1px solid var(--color-divider); margin-top: 24px; padding-top: 12px; }
+.helper-step > button + button { margin-left: 8px; }
+.helper-areas, .helper-venues { display: grid; gap: 0; }
+.helper-area, .helper-venue { padding: 16px 0; border-bottom: 1px solid var(--color-divider); overflow-wrap: anywhere; }
+.helper-travel { font-weight: 600; }
+.helper-sources { padding-left: 20px; font-size: 13px; overflow-wrap: anywhere; }
+.helper-sources li { margin: 8px 0; }
+#helper-search-attribution iframe { width: 100%; min-height: 170px; border: 0; background: white; }
+#helper-stop { margin-top: 16px; }
+
+.helper-origin-edit > summary, .helper-step > details > summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.helper-origin-edit form { padding-top: 12px; }
+
+.maps-attribution { font: normal 400 13px/1.5 sans-serif; color: #5e5e5e; white-space: nowrap; letter-spacing: normal; }

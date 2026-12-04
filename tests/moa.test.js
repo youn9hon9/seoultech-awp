@@ -417,12 +417,20 @@ test("가능 인원 집계→방장 시간·장소 직접 확정, 개인 정보�
     409,
   );
 });
+test("약속 생성 시 그룹 참여자를 선택하고 외부인 선택을 거부한다", async () => {
+  const a = await setup(), b = await account(), outsider = await account();
+  await join(a, b);
+  const created = await a.c.req(`/projects/${a.p}/meetings`, "POST", {...input, name: "선택한 약속", member_ids: [b.id]}, 201);
+  const meeting = await a.c.req(`/meetings/${created.id}`);
+  assert.deepEqual(meeting.members.map((member) => member.id).sort((x, y) => x - y), [a.id, b.id].sort((x, y) => x - y));
+  await b.c.req(`/meetings/${created.id}`);
+  await a.c.req(`/projects/${a.p}/meetings`, "POST", {...input, name: "잘못된 약속", member_ids: [outsider.id]}, 400);
+});
 test("진행 중 참가·탈퇴·강퇴·재참여 허용, 확정 후 신규 참가 차단", async () => {
   const a = await setup(),
     b = await account(),
     c = await account(),
     i = await join(a, b);
-  await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
   await c.c.req("/invites/join", "POST", {
     token: i.token,
     confirm_group_join: true,
@@ -447,6 +455,7 @@ test("진행 중 참가·탈퇴·강퇴·재참여 허용, 확정 후 신규 참
   });
   await a.c.req(`/meetings/${a.m}/leave`, "POST", {}, 409);
   await b.c.req(`/meetings/${a.m}/leave`, "POST", {});
+  await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
   await a.c.req(`/meetings/${a.m}/confirm-place`, "POST", {
     name: "장소",
     region: "지역",
@@ -941,8 +950,8 @@ test("통합 QA: 방장 양도는 기존 참여자에게만, 범위별 독립·�
   await a.c.req(`/projects/${a.p}/leave`, "POST", {}, 409);
   await a.c.req(`/meetings/${a.m}/transfer-host`, "POST", transfer);
   await a.c.req(`/meetings/${a.m}/confirm-time`, "POST", time, 403);
-  await b.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
   await a.c.req(`/projects/${a.p}/leave`, "POST", {});
+  await b.c.req(`/meetings/${a.m}/confirm-time`, "POST", time);
   assert.equal((await b.c.req(`/projects/${a.p}`)).members.length, 1);
   await a.c.req(`/meetings/${a.m}`, "GET", undefined, 404);
 });
@@ -1077,7 +1086,8 @@ test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹
     name: "회의실",
     region: "교내",
   });
-  await b.c.req(`/projects/${a.p}/leave`, "POST", {});
+  await b.c.req(`/projects/${a.p}/leave`, "POST", {}, 409);
+  await b.c.req(`/projects/${a.p}/leave`, "POST", { reset_time: true });
   for (const id of [a.m, second]) {
     await b.c.req(`/meetings/${id}`, "GET", undefined, 404);
     for (const table of [
@@ -1095,7 +1105,7 @@ test("그룹 탈퇴·강퇴: 모든 약속 응답·지역 cascade, 다른 그룹
         0,
       );
   }
-  assert.equal((await a.c.req(`/meetings/${second}`)).place_name, "회의실");
+  assert.equal((await a.c.req(`/meetings/${second}`)).place_name, "");
   await b.c.req(`/meetings/${other.m}`);
   await b.c.req("/invites/join", "POST", { token: invite.token }, 409);
   await b.c.req("/invites/join", "POST", {

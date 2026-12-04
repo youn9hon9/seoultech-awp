@@ -62,17 +62,17 @@ async function visitor() {
   return c;
 }
 let regular;
-test("영홍 데모는 순서별 시연 목적·상태·역할과 빈 그룹을 유지한다", () => {
+test("데모는 순서별 시연 목적·상태·역할과 빈 그룹을 유지한다", () => {
   const sessions = make({
     clock: () => Date.parse("2026-12-03T12:00:00+09:00"),
   });
   try {
     const demo = sessions.create(),
       d = demo.db;
-    assert.equal(demo.user.name, "영홍");
+    assert.equal(demo.user.name, "데모 사용자");
     assert.deepEqual(sessions.info(demo).group_order, [1, 2, 4, 5, 6]);
     const expected = [
-      [1, "고급웹프로그래밍 팀플", 1, "collecting", 4],
+      [1, "고급웹프로그래밍 팀플", 1, null, 2],
       [2, "동아리 운영", 1, "origins", 2],
       [4, "디자인 스터디", 1, "confirmed", 3],
       [5, "캡스톤디자인 3조", 3, "collecting", 1],
@@ -87,10 +87,13 @@ test("영홍 데모는 순서별 시연 목적·상태·역할과 빈 그룹을 
         .prepare("SELECT * FROM meetings WHERE project_id=?")
         .all(id);
       assert.equal(meetings.length, count);
-      assert.ok(
-        meetings.every((m) => m.status === status && m.host_id === owner),
-      );
+      assert.ok(meetings.every((m) => m.host_id === owner));
+      if (status) assert.ok(meetings.every((m) => m.status === status));
     }
+    assert.deepEqual(
+      d.prepare("SELECT status,count(*) n FROM meetings WHERE project_id=1 GROUP BY status ORDER BY status").all(),
+      [{ status: "collecting", n: 1 }, { status: "confirmed", n: 1 }],
+    );
     assert.equal(
       d
         .prepare(
@@ -121,6 +124,13 @@ test("영홍 데모는 순서별 시연 목적·상태·역할과 빈 그룹을 
         .get().n,
       0,
     );
+    const memory = require("../lib/helper-memory");
+    assert.deepEqual(d.prepare("SELECT meeting_id FROM place_helpers").all(), [{meeting_id:3}]);
+    const members = d.prepare("SELECT user_id FROM meeting_members WHERE meeting_id=3").all();
+    assert.equal(memory.get(d,3,demo.user.id),null);
+    assert.equal(memory.all(d,3).length,members.length-1);
+    for(const member of members.filter(m=>m.user_id!==demo.user.id)) assert.ok(memory.get(d,3,member.user_id)?.address);
+    assert.ok(d.prepare("SELECT * FROM helper_origins").all().every(row=>row.point_json==='{}'&&row.province===''&&row.district===''));
     assert.deepEqual(d.pragma("foreign_key_check"), []);
   } finally {
     sessions.closeAll();
@@ -196,8 +206,8 @@ test("일반 계정·같은 숫자 ID와 방문자 A/B의 CRUD·응답·초대 �
     b = await visitor();
   const wa = await a.req("/workspace"),
     wb = await b.req("/workspace");
-  assert.equal(wa.body.meetings.length, 10);
-  assert.equal(wb.body.meetings.length, 10);
+  assert.equal(wa.body.meetings.length, 8);
+  assert.equal(wb.body.meetings.length, 8);
   assert.notEqual(wa.body.demo.namespace, wb.body.demo.namespace);
   assert.equal("id" in wa.body.demo, false);
   assert.equal("demo_reset_available" in wa.body, false);

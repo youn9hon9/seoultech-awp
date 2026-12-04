@@ -20,6 +20,7 @@ const assert = require("node:assert/strict");
         DB_PATH: path.join(tmp, "test.db"),
         SESSION_SECRET: "ui-test-secret-only-at-least-thirty-two-chars",
         NODE_ENV: "test",
+        GOOGLE_MAPS_BROWSER_API_KEY:"",
       },
     },
   );
@@ -47,7 +48,7 @@ const assert = require("node:assert/strict");
     page.on("pageerror", (e) => errors.push(e.message));
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
-    const dialog = () => page.locator("dialog");
+    const dialog = () => page.locator("#dialog");
     const submit = async () => {
       await dialog().locator("button[type=submit]").click();
       await dialog().waitFor({ state: "hidden" });
@@ -86,9 +87,7 @@ const assert = require("node:assert/strict");
     await page.getByText("<script>test</script>", { exact: true }).waitFor();
     assert.equal(await page.locator("main script").count(), 0);
     await navigate("#presets");
-    await click("새 학기 시간표");
-    await dialog().getByLabel("연도 *").fill("2026");
-    await submit();
+    await heading("내 시간표");
     await page
       .locator('[data-weekday="1"]')
       .click({ position: { x: 25, y: 15 } });
@@ -97,7 +96,7 @@ const assert = require("node:assert/strict");
     await click("일정 저장");
     await dialog().waitFor({ state: "hidden" });
     await page.locator(".week-event").first().waitFor();
-    await heading("내 학기 시간표");
+    await heading("내 시간표");
     await page
       .locator(".week-event")
       .filter({ hasText: "테스트 수업" })
@@ -121,25 +120,15 @@ const assert = require("node:assert/strict");
         .evaluate((el) => getComputedStyle(el).borderLeftWidth),
       "0px",
     );
-    assert.equal(
-      await page
-        .locator(".link-section")
-        .first()
-        .evaluate((el) => getComputedStyle(el).borderTopWidth),
-      "0px",
-    );
-    await click("약속 초대하기");
-    await dialog()
-      .getByText("상대가 볼 수 있는 내용", { exact: true })
-      .waitFor();
-    assert.equal(await dialog().locator("[name=link]").count(), 0);
-    await dialog()
-      .getByRole("button", { name: "초대 링크 확인·발급", exact: true })
-      .click();
-    const inviteUrl = await dialog()
-      .getByLabel("초대 URL", { exact: true })
-      .inputValue();
-    await dialog().getByRole("button", { name: "취소", exact: true }).click();
+    assert.equal(await page.locator(".meeting-overview .link-section").count(), 0);
+    assert.equal(await page.locator('.meeting-overview [data-action="invite"]').count(), 0);
+    const meetingId = Number(page.url().match(/meeting\/(\d+)/)?.[1]);
+    const inviteResponse = await page.request.post(`http://127.0.0.1:${port}/api/invites`, {
+      headers: { "X-Moa-Request": "1" },
+      data: { scope: "meeting", id: meetingId },
+    });
+    assert.equal(inviteResponse.status(), 201);
+    const inviteUrl = `http://127.0.0.1:${port}/#join/${(await inviteResponse.json()).token}`;
     const guest = await browser.newContext();
     const gp = await guest.newPage();
     gp.on("pageerror", (e) => errors.push(e.message));
@@ -174,8 +163,7 @@ const assert = require("node:assert/strict");
     );
     await page.locator("[data-tab=availability]").first().click();
     await page.locator(".preset-options summary").click();
-    await page.locator("#copy-preset").selectOption({ index: 1 });
-    await click("일정 시간 제외");
+    await click("내 시간표 적용");
     await submit();
     assert.equal(
       await page
@@ -199,12 +187,11 @@ const assert = require("node:assert/strict");
       3,
     );
     await click("내 시간표 편집");
-    await heading("내 학기 시간표");
+    await heading("내 시간표");
     await click("가능한 시간 선택으로 돌아가기");
     await heading("가능한 시간을 선택하세요");
     await page.locator(".preset-options summary").click();
-    await page.locator("#copy-preset").selectOption({ index: 1 });
-    await click("일정 시간 제외");
+    await click("내 시간표 적용");
     await submit();
     assert.equal(
       await page
@@ -226,12 +213,20 @@ const assert = require("node:assert/strict");
     await page.locator('[data-result="2026-12-07|630"]').click();
     await click("시간 확정");
     await page.locator(".confirmed-time").waitFor();
-    await click("장소 입력하기");
-    await heading("만날 장소를 입력하세요");
+    await click("장소 조율로");
+    await heading("장소 조율 중");
     assert.equal(await page.locator("#origin-form").count(), 0);
-    await page.getByLabel("장소명 *").fill("예시 카페");
-    await page.getByLabel("데모 예시 장소").check();
-    await click("최종 장소 확정");
+    await page.route("**/api/meetings/*/places?*", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({demo:true,places:[{id:"demo-place-1",name:"예시 카페 (예시)",address:"",latitude:37.56,longitude:126.94,url:""}]}),
+    }));
+    await page.getByLabel("장소 검색·입력").fill("예시 카페");
+    await page.locator("#search-place").click();
+    await page.locator("[data-place-index='0']").click();
+    assert.equal(await page.getByLabel("장소 검색·입력").inputValue(), "예시 카페 (예시)");
+    assert.equal(await page.getByLabel("가상의 장소").isChecked(), false);
+    await click("이 장소로 확정");
     await heading("약속이 확정되었습니다");
     await click("확정 정보 공유");
     await heading("확정 정보 공유");
@@ -253,7 +248,7 @@ const assert = require("node:assert/strict");
     await page.screenshot({ path: "/tmp/moa-v3-share.png", fullPage: true });
     await click("약속으로");
     await click("장소 수정");
-    await page.getByLabel("장소명 *").fill("변경한 예시 카페");
+    await page.getByLabel("장소 검색·입력").fill("변경한 예시 카페");
     assert.equal(await page.locator("[name=reset_origins]").count(), 0);
     await page.route("**/api/meetings/*/confirmation", (r) => r.abort());
     await click("변경 저장");
@@ -262,7 +257,7 @@ const assert = require("node:assert/strict");
       .filter({ hasText: /./ })
       .waitFor();
     assert.equal(
-      await page.getByLabel("장소명 *").inputValue(),
+      await page.getByLabel("장소 검색·입력").inputValue(),
       "변경한 예시 카페",
     );
     await page.unroute("**/api/meetings/*/confirmation");
@@ -294,7 +289,7 @@ const assert = require("node:assert/strict");
     const mp = await mobile.newPage();
     mp.on("pageerror", (e) => errors.push(e.message));
     await mp.goto(`http://127.0.0.1:${port}/${meetingHash}`);
-    await mp.getByRole("button", { name: "Manage", exact: true }).tap();
+    await mp.getByRole("button", { name: "Manage meeting", exact: true }).tap();
     await mp
       .getByRole("button", { name: "Restart availability", exact: true })
       .tap();
@@ -329,7 +324,7 @@ const assert = require("node:assert/strict");
     await page.getByRole("link", { name: "Back to my groups" }).waitFor();
     await navigate(meetingHash);
     await heading("브라우저 검증 약속");
-    await click("Manage");
+    await click("Manage meeting");
     await dialog()
       .getByRole("button", { name: "Delete meeting", exact: true })
       .click();
