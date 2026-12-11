@@ -181,6 +181,9 @@ function toast(message) {
 function field(label, name, value = "", type = "text", extra = "") {
   return `<label class="field">${bindValue(label)}<input name="${name}" type="${type}" value="${bindValue(value)}" ${extra}></label>`;
 }
+function authPasswordField(register) {
+  return `<div class="auth-password-field"><label for="auth-password">${t("비밀번호", "Password")}</label><div class="auth-password-control"><input id="auth-password" name="password" type="password" required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"><button type="button" data-action="toggle-auth-password" aria-controls="auth-password" aria-label="${t("비밀번호 보기", "Show password")}" aria-pressed="false">${t("보기", "Show")}</button></div>${register ? `<small class="meta">${t("8자 이상 입력하세요.", "Use at least 8 characters.")}</small>` : ""}</div>`;
+}
 function select(label, name, options, value) {
   return `<label class="field">${bindValue(label)}<select name="${name}" aria-label="${bindValue(label)}" required>${options.map(([v, label]) => `<option value="${bindValue(v)}" ${String(v) === String(value) ? "selected" : ""}>${bindValue(label)}</option>`).join("")}</select></label>`;
 }
@@ -473,7 +476,7 @@ function login(register = state.register) {
   applyLanguage();
   render(
     app,
-    `<main id="main" class="auth-shell"><header class="auth-top"><a class="brand" href="#home">MOA</a>${languagePicker()}</header><div class="login"><h1>${register ? t("계정 만들기", "Create an account") : t("약속 시간과 장소 정하기", "Find a time. Choose a place.")}</h1>${inviteToken ? `<section class="auth-invitation" id="auth-invitation" aria-live="polite">${t("받은 초대를 확인하고 있습니다. 로그인 후 참여 범위를 확인하세요.", "Checking your invitation. Review access after signing in.")}</section>` : `<p class="muted">${t("약속 링크를 공유하고 가능한 시간을 모으세요.", "Share a meeting link and collect everyone’s availability.")}</p>`}<form>${register ? field(t("이름", "Name"), "name", "", "text", 'required maxlength="50" autocomplete="name"') : ""}${field(t("이메일", "Email"), "email", "", "email", 'required autocomplete="email"')}${field(t("비밀번호", "Password"), "password", "", "password", `required minlength="8" autocomplete="${register ? "new-password" : "current-password"}"`)}${errorHtml}<button type="submit" class="primary">${register ? t("회원가입", "Sign up") : t("로그인", "Log in")}</button></form>${googleClientId ? `<section class="google-auth"><p class="auth-divider">${t("또는 소셜 계정으로 로그인", "Or sign in with a social account")}</p>${googleAuthSection("google-login")}</section>` : ""}<div class="switch">${button(register ? t("이미 계정이 있나요? 로그인", "Already registered? Log in") : t("처음 오셨나요? 회원가입", "New here? Sign up"), "auth-switch", "", "link")}</div><div class="demo">${button(t("데모 둘러보기", "Explore the demo"), "demo-login")}<p class="meta tight">${t("가입 없이 나만의 예시 공간에서 체험하세요. 변경 내용은 체험 종료·만료 시 삭제됩니다.", "Try your own sample workspace without signing up. Changes are deleted when the demo ends or expires.")}</p></div></div></main>`,
+    `<main id="main" class="auth-shell"><header class="auth-top"><a class="brand" href="#home">MOA</a>${languagePicker()}</header><div class="login"><h1>${register ? t("계정 만들기", "Create an account") : t("약속 시간과 장소 정하기", "Find a time. Choose a place.")}</h1>${inviteToken ? `<section class="auth-invitation" id="auth-invitation" aria-live="polite">${t("받은 초대를 확인하고 있습니다. 로그인 후 참여 범위를 확인하세요.", "Checking your invitation. Review access after signing in.")}</section>` : `<p class="muted">${t("약속 링크를 공유하고 가능한 시간을 모으세요.", "Share a meeting link and collect everyone’s availability.")}</p>`}<form>${register ? field(t("이름", "Name"), "name", "", "text", 'required maxlength="50" autocomplete="name"') : ""}${field(t("이메일", "Email"), "email", "", "email", 'required autocomplete="email"')}${authPasswordField(register)}${errorHtml}<button type="submit" class="primary">${register ? t("회원가입", "Sign up") : t("로그인", "Log in")}</button></form>${googleClientId ? `<section class="google-auth"><p class="auth-divider">${t("또는 소셜 계정으로 로그인", "Or sign in with a social account")}</p>${googleAuthSection("google-login")}</section>` : ""}<div class="switch">${button(register ? t("이미 계정이 있나요? 로그인", "Already registered? Log in") : t("처음 오셨나요? 회원가입", "New here? Sign up"), "auth-switch", "", "link")}</div><div class="demo">${button(t("데모 둘러보기", "Explore the demo"), "demo-login")}<p class="meta tight">${t("가입 없이 나만의 예시 공간에서 체험하세요. 변경 내용은 체험 종료·만료 시 삭제됩니다.", "Try your own sample workspace without signing up. Changes are deleted when the demo ends or expires.")}</p></div></div></main>`,
   );
   observeActionArea();
   if (googleClientId) {
@@ -2278,6 +2281,16 @@ async function action(ev) {
       $(".layout").classList.remove("mobile-open");
       $(".menu-button")?.setAttribute("aria-expanded", "false");
       $(".menu-button")?.focus();
+      return;
+    }
+    if (a === "toggle-auth-password") {
+      const input = document.getElementById(b.getAttribute("aria-controls"));
+      if (!input) return;
+      const visible = input.type === "password";
+      input.type = visible ? "text" : "password";
+      b.textContent = visible ? t("숨기기", "Hide") : t("보기", "Show");
+      b.setAttribute("aria-label", visible ? t("비밀번호 숨기기", "Hide password") : t("비밀번호 보기", "Show password"));
+      b.setAttribute("aria-pressed", String(visible));
       return;
     }
     if (a === "auth-switch") {
