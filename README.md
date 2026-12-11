@@ -10,9 +10,9 @@ Advanced Web Programming Term Project — Seoul National University of Science a
 
 ## 1. Author and Contributions
 
-An individual project by [youn9hon9](https://github.com/youn9hon9), responsible for planning, requirements, implementation review, external service configuration, and deployment.
+Younghong Kim (21101928)
 
-ChatGPT and Codex assisted with code writing and revisions. Their use for documentation, QA, and Figma integration is described in [Sources and AI Usage](#10-sources-and-ai-usage).
+I used ChatGPT and Codex for QA revisions. The explanation of documentation, QA, and Figma integration is summarized in [Sources and AI Usage](#10-sources-and-ai-usage).
 
 ## 2. Features
 
